@@ -852,6 +852,7 @@ input:checked + .slider:before {
     background: transparent;
     pointer-events: none;
     z-index: 1;
+    -webkit-text-security: disc;
 }
 
 .feedback-box { width: 100%; max-width: 400px; padding: 1rem; border-radius: 8px; margin-top: 1rem; animation: fadeIn 0.3s ease; }
