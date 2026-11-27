@@ -3246,6 +3246,7 @@ function renderHintOptions(currentWord, stageWords, askForeign) {
             const input = document.getElementById('answerInput');
             input.value = optText;
             input.focus();
+            renderAnswerMirror();
         });
         container.appendChild(card);
     });
@@ -3256,8 +3257,10 @@ function renderHintOptions(currentWord, stageWords, askForeign) {
 async function nextWordInStage() {
     if (!isSessionActive) return;
     stopAudio();
-    document.getElementById('answerInput').value = '';
-    document.getElementById('answerInput').disabled = false;
+    const inputEl = document.getElementById('answerInput');
+    inputEl.value = '';
+    inputEl.disabled = false;
+    renderAnswerMirror();
     document.getElementById('feedbackBox').classList.add('hidden');
     actionButtons.classList.remove('hidden');
     nextButtonContainer.classList.add('hidden');
@@ -3414,6 +3417,149 @@ document.getElementById('checkBtn').addEventListener('click', () => {
     triggerCheckOrSkip();
 });
 
+const mirrorWrapEl = document.getElementById('keyboardInputArea');
+const mirrorBoxEl = document.getElementById('answerMirror');
+const mirrorInputEl = document.getElementById('answerInput');
+
+function getMirrorTapCharIndex(mirrorBox, clientX, clientY, totalLen) {
+    if (totalLen === 0) return 0;
+
+    const beforeSpan = mirrorBox.querySelector('.mirror-before');
+    const selectedSpan = mirrorBox.querySelector('.mirror-selected');
+    const afterSpan = mirrorBox.querySelector('.mirror-after');
+
+    let range = null;
+    if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(clientX, clientY);
+        if (pos) {
+            range = document.createRange();
+            range.setStart(pos.offsetNode, pos.offset);
+        }
+    } else if (document.caretRangeFromPoint) {
+        range = document.caretRangeFromPoint(clientX, clientY);
+    }
+
+    if (range) {
+        const node = range.startContainer;
+        const offset = range.startOffset;
+        if (beforeSpan && beforeSpan.contains(node)) return offset;
+        if (selectedSpan && selectedSpan.contains(node)) return beforeSpan.textContent.length + offset;
+        if (afterSpan && afterSpan.contains(node)) {
+            return beforeSpan.textContent.length + (selectedSpan ? selectedSpan.textContent.length : 0) + offset;
+        }
+    }
+
+    const rect = mirrorBox.getBoundingClientRect();
+    return clientX < (rect.left + rect.width / 2) ? 0 : totalLen;
+}
+
+function renderAnswerMirror() {
+    if (!mirrorWrapEl || !mirrorBoxEl || !mirrorInputEl) return;
+
+    const val = mirrorInputEl.value;
+    const isDisabled = mirrorInputEl.disabled;
+    const isFocused = !isDisabled && (document.activeElement === mirrorInputEl);
+
+    mirrorWrapEl.classList.toggle('focused', isFocused);
+    mirrorWrapEl.classList.toggle('disabled', isDisabled);
+
+    mirrorBoxEl.innerHTML = '';
+
+    if (val.length === 0) {
+        const caretSpan = document.createElement('span');
+        caretSpan.className = 'mirror-caret';
+
+        const phSpan = document.createElement('span');
+        phSpan.className = 'mirror-placeholder';
+        phSpan.textContent = mirrorInputEl.getAttribute('placeholder') || '';
+
+        mirrorBoxEl.appendChild(caretSpan);
+        mirrorBoxEl.appendChild(phSpan);
+        return;
+    }
+
+    let start = val.length;
+    let end = val.length;
+    try {
+        if (typeof mirrorInputEl.selectionStart === 'number') start = mirrorInputEl.selectionStart;
+        if (typeof mirrorInputEl.selectionEnd === 'number') end = mirrorInputEl.selectionEnd;
+    } catch (e) {}
+
+    const beforeSpan = document.createElement('span');
+    beforeSpan.className = 'mirror-before';
+    beforeSpan.textContent = val.slice(0, start);
+
+    const selectedSpan = document.createElement('span');
+    selectedSpan.className = 'mirror-selected';
+    selectedSpan.textContent = val.slice(start, end);
+
+    const caretSpan = document.createElement('span');
+    caretSpan.className = 'mirror-caret';
+
+    const afterSpan = document.createElement('span');
+    afterSpan.className = 'mirror-after';
+    afterSpan.textContent = val.slice(end);
+
+    mirrorBoxEl.appendChild(beforeSpan);
+    if (start !== end) {
+        mirrorBoxEl.appendChild(selectedSpan);
+    } else {
+        mirrorBoxEl.appendChild(caretSpan);
+    }
+    mirrorBoxEl.appendChild(afterSpan);
+}
+
+if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    mirrorWrapEl.addEventListener('mousedown', (e) => {
+        if (mirrorInputEl.disabled) return;
+        e.preventDefault();
+    });
+
+    mirrorWrapEl.addEventListener('touchstart', (e) => {
+        if (mirrorInputEl.disabled) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+    }, { passive: true });
+
+    mirrorWrapEl.addEventListener('touchend', (e) => {
+        if (mirrorInputEl.disabled) return;
+        if (document.activeElement !== mirrorInputEl) return;
+
+        const t = e.changedTouches[0];
+        const dist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+        if (dist > 12) return;
+
+        e.preventDefault();
+        const idx = getMirrorTapCharIndex(mirrorBoxEl, t.clientX, t.clientY, mirrorInputEl.value.length);
+        try { mirrorInputEl.setSelectionRange(idx, idx); } catch (err) {}
+        renderAnswerMirror();
+    });
+
+    mirrorWrapEl.addEventListener('click', (e) => {
+        if (mirrorInputEl.disabled) return;
+        const idx = getMirrorTapCharIndex(mirrorBoxEl, e.clientX, e.clientY, mirrorInputEl.value.length);
+        mirrorInputEl.focus({ preventScroll: true });
+        try { mirrorInputEl.setSelectionRange(idx, idx); } catch (err) {}
+        renderAnswerMirror();
+    });
+
+    ['input', 'keyup', 'focus', 'blur', 'select'].forEach(evt => {
+        mirrorInputEl.addEventListener(evt, renderAnswerMirror);
+    });
+
+    document.addEventListener('selectionchange', () => {
+        if (document.activeElement === mirrorInputEl) {
+            renderAnswerMirror();
+        }
+    });
+
+    renderAnswerMirror();
+}
+
 document.getElementById('answerInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
@@ -3457,12 +3603,11 @@ async function handleResult(matchResult) {
     if (!isSessionActive || !currentWordObj) return;
     stopAudio();
 
-    // Tastatur auf Smartphones sofort schließen, damit das Feedback nicht verdeckt wird!
     const answerInputEl = document.getElementById('answerInput');
     answerInputEl.disabled = true;
     answerInputEl.blur();
+    renderAnswerMirror();
 
-    // Umschalt-Knopf (Kacheln/Tastatur) während des Feedbacks ausblenden
     const toggleWrap = document.getElementById('toggleInputModeWrap');
     if (toggleWrap) toggleWrap.classList.add('hidden');
 
@@ -3472,7 +3617,6 @@ async function handleResult(matchResult) {
     const fBox = document.getElementById('feedbackBox');
     fBox.classList.remove('hidden', 'correct', 'almost', 'wrong');
 
-    // Sicherstellen, dass das Feedback-Fenster sofort im sichtbaren Bereich liegt
     requestAnimationFrame(() => {
         fBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
