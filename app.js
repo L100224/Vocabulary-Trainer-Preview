@@ -844,9 +844,11 @@ function showCustomConfirm(title, message, confirmText = t('btn_confirm'), cance
 
         overlay.classList.remove('hidden');
         modal.classList.remove('hidden');
+        confirmHistoryPushed = true;
+        pushNavState({ view: currentTab, layer: 'confirm' });
         setTimeout(() => confirmBtn.focus(), 50);
 
-        const cleanup = (result) => {
+        const cleanup = (result, fromPopstate = false) => {
             modal.classList.add('hidden');
             const anyOtherModalOpen = Array.from(document.querySelectorAll('.modal'))
                 .some(m => m !== modal && !m.classList.contains('hidden'));
@@ -855,11 +857,17 @@ function showCustomConfirm(title, message, confirmText = t('btn_confirm'), cance
             }
             confirmBtn.onclick = null;
             cancelBtn.onclick = null;
+            activeConfirmCancelHandler = null;
+            if (confirmHistoryPushed) {
+                confirmHistoryPushed = false;
+                if (!fromPopstate) requestHistoryBack(1);
+            }
             resolve(result);
         };
 
-        confirmBtn.onclick = () => cleanup(true);
-        cancelBtn.onclick = () => cleanup(false);
+        activeConfirmCancelHandler = () => cleanup(false, true);
+        confirmBtn.onclick = () => cleanup(true, false);
+        cancelBtn.onclick = () => cleanup(false, false);
     });
 }
 
@@ -880,9 +888,11 @@ function showCustomAlert(title, message) {
 
         overlay.classList.remove('hidden');
         modal.classList.remove('hidden');
+        confirmHistoryPushed = true;
+        pushNavState({ view: currentTab, layer: 'confirm' });
         setTimeout(() => confirmBtn.focus(), 50);
 
-        confirmBtn.onclick = () => {
+        const closeAlert = (fromPopstate = false) => {
             modal.classList.add('hidden');
             const anyOtherModalOpen = Array.from(document.querySelectorAll('.modal'))
                 .some(m => m !== modal && !m.classList.contains('hidden'));
@@ -890,8 +900,16 @@ function showCustomAlert(title, message) {
                 overlay.classList.add('hidden');
             }
             confirmBtn.onclick = null;
+            activeConfirmCancelHandler = null;
+            if (confirmHistoryPushed) {
+                confirmHistoryPushed = false;
+                if (!fromPopstate) requestHistoryBack(1);
+            }
             resolve(true);
         };
+
+        activeConfirmCancelHandler = () => closeAlert(true);
+        confirmBtn.onclick = () => closeAlert(false);
     });
 }
 
@@ -908,6 +926,7 @@ async function promptAddLanguage() {
         populateLangPresets();
         document.getElementById('modalOverlay').classList.remove('hidden');
         document.getElementById('addLangModal').classList.remove('hidden');
+        ensureModalHistory();
     }
 }
 
@@ -1226,6 +1245,7 @@ langHeaderBtn.addEventListener('click', async () => {
         populateLangPresets();
         document.getElementById('modalOverlay').classList.remove('hidden');
         document.getElementById('addLangModal').classList.remove('hidden');
+        ensureModalHistory();
         return;
     }
 
@@ -1234,6 +1254,7 @@ langHeaderBtn.addEventListener('click', async () => {
     await renderLanguagesSheet();
     document.getElementById('modalOverlay').classList.remove('hidden');
     languagesModal.classList.remove('hidden');
+    ensureModalHistory();
 });
 
 openAddLangModalBtn.addEventListener('click', () => {
@@ -1533,23 +1554,7 @@ async function updateDashboard() {
     updateStreakUI();
 }
 
-// Navigation
-document.getElementById('navHome').addEventListener('click', () => {
-    document.querySelectorAll('.tab-content, .nav-item').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-home').classList.add('active');
-    document.getElementById('navHome').classList.add('active');
-});
-document.getElementById('navManager').addEventListener('click', () => {
-    document.querySelectorAll('.tab-content, .nav-item').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-manager').classList.add('active');
-    document.getElementById('navManager').classList.add('active');
-    renderManagerTable();
-});
-document.getElementById('navSettings').addEventListener('click', () => {
-    document.querySelectorAll('.tab-content, .nav-item').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-settings').classList.add('active');
-    document.getElementById('navSettings').classList.add('active');
-});
+
 
 // Settings Event Listener
 const settingAutoSpeakCheckbox = document.getElementById('settingAutoSpeak');
@@ -1594,15 +1599,19 @@ if (settingOfflineVoiceCheckbox) {
 let isImporting = false;
 let isImportCancelled = false;
 
-function closeAllModals() {
+function closeAllModals(fromPopstate = false) {
     if (isImporting) return;
     document.getElementById('modalOverlay').classList.add('hidden');
     document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
     wordModalAlert.classList.add('hidden');
+    if (modalHistoryPushed) {
+        modalHistoryPushed = false;
+        if (!fromPopstate) requestHistoryBack(1);
+    }
 }
 
 document.querySelectorAll('.close-modal, #modalOverlay').forEach(el => {
-    el.addEventListener('click', closeAllModals);
+    el.addEventListener('click', () => closeAllModals(false));
 });
 
 // Wort bearbeiten / hinzufügen
@@ -1621,6 +1630,7 @@ document.getElementById('managerAddWordBtn').addEventListener('click', () => {
     deleteCurrentWordBtn.classList.add('hidden');
     document.getElementById('modalOverlay').classList.remove('hidden');
     document.getElementById('wordModal').classList.remove('hidden');
+    ensureModalHistory();
     setTimeout(() => document.getElementById('wordGerman').focus(), 100);
 });
 
@@ -1638,6 +1648,7 @@ window.editWord = async function (id) {
     deleteCurrentWordBtn.classList.remove('hidden');
     document.getElementById('modalOverlay').classList.remove('hidden');
     document.getElementById('wordModal').classList.remove('hidden');
+    ensureModalHistory();
 };
 
 document.getElementById('wordIsSentence').addEventListener('change', () => {
@@ -2591,7 +2602,8 @@ function startSessionFlow(wordArray, isCramming, isSentenceLesson = false) {
     statsPerfect = 0;
     statsErrors = 0;
     isSessionActive = true;
-    pushNavState({ view: 'session' });
+    sessionHistoryPushed = true;
+    pushNavState({ view: currentTab, layer: 'session' });
     sessionStages = [];
     sessionAllWords = wordArray;
     currentStageIndex = 0;
@@ -4104,22 +4116,7 @@ function showSummaryScreen() {
     setTimeout(() => document.getElementById('finishSessionBtn').focus(), 100);
 }
 
-document.getElementById('finishSessionBtn').addEventListener('click', () => {
-    stopAudio();
-    stopAudioEffects();
-    document.getElementById('summaryScreen').classList.add('hidden');
-    document.getElementById('appHeader').classList.remove('hidden');
-    document.getElementById('appMain').classList.remove('hidden');
-    document.getElementById('bottomNav').classList.remove('hidden');
-
-    if (pendingStreakAnimation && pendingStreakAnimation.langId === currentLangId) {
-        const anim = pendingStreakAnimation;
-        pendingStreakAnimation = null;
-        setTimeout(() => {
-            playStreakNumberAnimation(anim.oldVal, anim.newVal);
-        }, 1050);
-    }
-});
+document.getElementById('finishSessionBtn').addEventListener('click', () => closeSummaryScreen(false));
 
 window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
@@ -4164,14 +4161,7 @@ document.getElementById('cancelSessionBtn').addEventListener('click', async () =
         true
     );
     if (shouldQuit) {
-        isSessionActive = false;
-        currentWordObj = null;
-        document.getElementById('sessionScreen').classList.add('hidden');
-        matchingButtonContainer.classList.add('hidden');
-        document.getElementById('appHeader').classList.remove('hidden');
-        document.getElementById('appMain').classList.remove('hidden');
-        document.getElementById('bottomNav').classList.remove('hidden');
-        updateDashboard();
+        exitSessionToHome(false);
     }
 });
 
@@ -4201,101 +4191,227 @@ if ('serviceWorker' in navigator) {
 }
 
 // ==========================================
-// NAVIGATION & VERLAUF
+// NAVIGATION & VERLAUF (DESKTOP & MOBILE)
 // ==========================================
 
-let lastHomeBackPressTime = 0;
-let isInternalNavigation = false;
+let currentTab = 'home';
+let currentNavIdx = 0;
+let navSeq = 0;
 
-function pushNavState(state) {
-    history.pushState(state, '');
+let modalHistoryPushed = false;
+let confirmHistoryPushed = false;
+let sessionHistoryPushed = false;
+let activeConfirmCancelHandler = null;
+
+let ignorePopCount = 0;
+let pendingBackSteps = 0;
+let backFlushScheduled = false;
+let lastHomeBackPressTime = 0;
+
+function isMobileOrStandalone() {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isTouchMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && window.innerWidth <= 900);
+    return isStandalone || isTouchMobile;
 }
 
-document.getElementById('navHome').addEventListener('click', () => {
-    if (!isInternalNavigation) pushNavState({ view: 'home' });
-});
-document.getElementById('navManager').addEventListener('click', () => {
-    if (!isInternalNavigation) pushNavState({ view: 'manager' });
-});
-document.getElementById('navSettings').addEventListener('click', () => {
-    if (!isInternalNavigation) pushNavState({ view: 'settings' });
-});
+function pushNavState(state) {
+    navSeq += 1;
+    currentNavIdx = navSeq;
+    history.pushState({ ...state, idx: currentNavIdx }, '');
+}
 
-document.getElementById('managerAddWordBtn').addEventListener('click', () => {
-    if (currentLangId) pushNavState({ view: 'modal', modalId: 'wordModal' });
-});
+function requestHistoryBack(steps = 1) {
+    pendingBackSteps += steps;
+    if (!backFlushScheduled) {
+        backFlushScheduled = true;
+        queueMicrotask(() => {
+            const count = pendingBackSteps;
+            pendingBackSteps = 0;
+            backFlushScheduled = false;
+            if (count > 0) {
+                ignorePopCount += 1;
+                history.go(-count);
+            }
+        });
+    }
+}
 
-document.getElementById('langHeaderBtn').addEventListener('click', () => {
-    pushNavState({ view: 'modal', modalId: 'languagesModal' });
-});
+function ensureModalHistory() {
+    if (!modalHistoryPushed) {
+        modalHistoryPushed = true;
+        pushNavState({ view: currentTab, layer: 'modal' });
+    }
+}
+
+function switchTab(tab, pushHistory = true) {
+    if (currentTab === tab && pushHistory) return;
+    currentTab = tab;
+
+    document.querySelectorAll('.tab-content, .nav-item').forEach(el => el.classList.remove('active'));
+
+    if (tab === 'home') {
+        document.getElementById('tab-home').classList.add('active');
+        document.getElementById('navHome').classList.add('active');
+    } else if (tab === 'manager') {
+        document.getElementById('tab-manager').classList.add('active');
+        document.getElementById('navManager').classList.add('active');
+        renderManagerTable();
+    } else if (tab === 'settings') {
+        document.getElementById('tab-settings').classList.add('active');
+        document.getElementById('navSettings').classList.add('active');
+    }
+
+    if (pushHistory) {
+        pushNavState({ view: tab });
+    }
+}
+
+function exitSessionToHome(fromPopstate = false) {
+    isSessionActive = false;
+    currentWordObj = null;
+    stopAudio();
+    stopAudioEffects();
+    document.getElementById('sessionScreen').classList.add('hidden');
+    matchingButtonContainer.classList.add('hidden');
+    document.getElementById('appHeader').classList.remove('hidden');
+    document.getElementById('appMain').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+    updateDashboard();
+
+    if (sessionHistoryPushed) {
+        sessionHistoryPushed = false;
+        if (!fromPopstate) requestHistoryBack(1);
+    }
+}
+
+function closeSummaryScreen(fromPopstate = false) {
+    stopAudio();
+    stopAudioEffects();
+    document.getElementById('summaryScreen').classList.add('hidden');
+    document.getElementById('appHeader').classList.remove('hidden');
+    document.getElementById('appMain').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+
+    if (sessionHistoryPushed) {
+        sessionHistoryPushed = false;
+        if (!fromPopstate) requestHistoryBack(1);
+    }
+
+    if (pendingStreakAnimation && pendingStreakAnimation.langId === currentLangId) {
+        const anim = pendingStreakAnimation;
+        pendingStreakAnimation = null;
+        setTimeout(() => {
+            playStreakNumberAnimation(anim.oldVal, anim.newVal);
+        }, 1050);
+    }
+}
+
+document.getElementById('navHome').addEventListener('click', () => switchTab('home', true));
+document.getElementById('navManager').addEventListener('click', () => switchTab('manager', true));
+document.getElementById('navSettings').addEventListener('click', () => switchTab('settings', true));
 
 window.addEventListener('popstate', (e) => {
-    const customModal = document.getElementById('customModal');
-    if (customModal && !customModal.classList.contains('hidden')) {
-        const isSession = !document.getElementById('sessionScreen').classList.contains('hidden');
-
-        if (isSession) {
-            const confirmBtn = document.getElementById('customModalConfirmBtn');
-            if (confirmBtn) confirmBtn.click();
-        } else {
-            const cancelBtn = document.getElementById('customModalCancelBtn');
-            if (cancelBtn && !cancelBtn.classList.contains('hidden')) {
-                cancelBtn.click();
-            } else {
-                const confirmBtn = document.getElementById('customModalConfirmBtn');
-                if (confirmBtn) confirmBtn.click();
-            }
+    if (ignorePopCount > 0) {
+        ignorePopCount--;
+        if (e.state && typeof e.state.idx === 'number') {
+            currentNavIdx = e.state.idx;
         }
         return;
     }
 
+    const nextIdx = (e.state && typeof e.state.idx === 'number') ? e.state.idx : -1;
+    const isForward = nextIdx > currentNavIdx;
+    if (nextIdx !== -1) currentNavIdx = nextIdx;
+
+    // Import darf per Zurück nicht unterbrochen werden
+    if (isImporting) {
+        pushNavState({ view: currentTab, layer: 'modal' });
+        return;
+    }
+
+    // Desktop-Vorwärts-Button: keine Back-Aktionen auslösen
+    if (isForward) {
+        if (e.state && e.state.view && !e.state.layer) {
+            switchTab(e.state.view, false);
+        }
+        return;
+    }
+
+    // 1. Bestätigungs-/Hinweis-Modal -> immer abbrechen (nie bestätigen!)
+    const customModal = document.getElementById('customModal');
+    if (customModal && !customModal.classList.contains('hidden')) {
+        if (activeConfirmCancelHandler) {
+            activeConfirmCancelHandler();
+        }
+        return;
+    }
+
+    // 2. Normale Modals
     const overlay = document.getElementById('modalOverlay');
     if (overlay && !overlay.classList.contains('hidden')) {
         const renameModal = document.getElementById('renameLangModal');
         if (renameModal && !renameModal.classList.contains('hidden')) {
-            document.getElementById('cancelRenameLangBtn').click();
+            renameModal.classList.add('hidden');
+            languagesModal.classList.remove('hidden');
+            modalHistoryPushed = false;
+            ensureModalHistory();
         } else {
-            closeAllModals();
+            closeAllModals(true);
         }
         return;
     }
 
+    // 3. Aktive Lern-Session -> Sicherheitsabfrage öffnen, Session-State im Verlauf behalten
     const sessionScreen = document.getElementById('sessionScreen');
     if (sessionScreen && !sessionScreen.classList.contains('hidden')) {
+        sessionHistoryPushed = false;
+        sessionHistoryPushed = true;
+        pushNavState({ view: currentTab, layer: 'session' });
         document.getElementById('cancelSessionBtn').click();
-        pushNavState({ view: 'modal' });
         return;
     }
 
+    // 4. Summary-Screen
     const summaryScreen = document.getElementById('summaryScreen');
     if (summaryScreen && !summaryScreen.classList.contains('hidden')) {
-        document.getElementById('finishSessionBtn').click();
+        closeSummaryScreen(true);
         return;
     }
 
-    const tabManager = document.getElementById('tab-manager');
-    const tabSettings = document.getElementById('tab-settings');
-    if ((tabManager && tabManager.classList.contains('active')) ||
-        (tabSettings && tabSettings.classList.contains('active'))) {
-        isInternalNavigation = true;
-        document.getElementById('navHome').click();
-        isInternalNavigation = false;
+    // 5. Echter Tab-Verlauf (z. B. Einstellungen -> Manager -> Home)
+    if (e.state && (e.state.view === 'home' || e.state.view === 'manager' || e.state.view === 'settings')) {
+        switchTab(e.state.view, false);
         return;
     }
 
-    const now = Date.now();
-    if (now - lastHomeBackPressTime < 2000) {
-        history.back();
-    } else {
-        lastHomeBackPressTime = now;
-        showToast(t('toast_back_to_exit'));
-        history.pushState({ view: 'home' }, '');
+    // 6. Home-Root erreicht:
+    // Auf Desktop normal verlassen; auf Mobile/PWA "Nochmal drücken zum Beenden"
+    if (e.state && e.state.view === 'root') {
+        if (!isMobileOrStandalone()) {
+            history.back();
+            return;
+        }
+        const now = Date.now();
+        if (now - lastHomeBackPressTime < 2000) {
+            history.back();
+        } else {
+            lastHomeBackPressTime = now;
+            showToast(t('toast_back_to_exit'));
+            pushNavState({ view: 'home' });
+        }
     }
 });
 
 function initAndroidBackHandler() {
-    history.replaceState({ view: 'root' }, '');
-    history.pushState({ view: 'home' }, '');
+    navSeq = 0;
+    if (isMobileOrStandalone()) {
+        history.replaceState({ view: 'root', idx: 0 }, '');
+        pushNavState({ view: 'home' });
+    } else {
+        history.replaceState({ view: 'home', idx: 0 }, '');
+        currentNavIdx = 0;
+    }
 }
 
 // ==========================================
