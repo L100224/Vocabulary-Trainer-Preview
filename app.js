@@ -1302,10 +1302,17 @@ async function updateDashboard() {
         const totalWordsEl = document.getElementById('statTotalWords');
         if (totalWordsEl) totalWordsEl.textContent = t('stats_total_words', { count: 0 });
 
+        const barsContainer = document.querySelector('.level-bars');
+        if (barsContainer) barsContainer.classList.remove('has-words');
+
         for (let i = 0; i <= 10; i++) {
             const barEl = document.getElementById(`barLvl${i}`);
-            if (barEl) barEl.style.width = '0%';
+            if (barEl) {
+                barEl.style.width = '0%';
+                barEl.style.display = 'none';
+            }
         }
+
         ['lblLvl1_2', 'lblLvl3_4', 'lblLvl5_6', 'lblLvl7_8', 'lblLvl9_10'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.textContent = '0';
@@ -1379,10 +1386,14 @@ async function updateDashboard() {
         totalWordsEl.textContent = totalCount === 1 ? t('stats_total_word_single') : t('stats_total_words', { count: totalCount });
     }
 
+    const barsContainer = document.querySelector('.level-bars');
+    if (barsContainer) barsContainer.classList.toggle('has-words', totalCount > 0);
+
     for (let i = 0; i <= 10; i++) {
         const count = levelCounts[i];
         const barEl = document.getElementById(`barLvl${i}`);
         if (barEl) {
+            barEl.style.display = count > 0 ? '' : 'none';
             barEl.style.width = totalCount > 0 ? `${(count / totalCount) * 100}%` : '0%';
             barEl.title = i === 0
                 ? `${t('lbl_lvl_0')} (0): ${count}`
@@ -1395,7 +1406,7 @@ async function updateDashboard() {
     document.getElementById('lblLvl5_6').textContent = levelCounts[5] + levelCounts[6];
     document.getElementById('lblLvl7_8').textContent = levelCounts[7] + levelCounts[8];
     document.getElementById('lblLvl9_10').textContent = levelCounts[9] + levelCounts[10];
-    
+
     const wordList = words.filter(w => w.type !== 'sentence');
     const sentenceList = words.filter(w => w.type === 'sentence');
 
