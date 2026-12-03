@@ -826,7 +826,7 @@ function showToast(message) {
     setTimeout(() => toast.classList.add('hidden'), 3000);
 }
 
-function showCustomConfirm(title, message, confirmText = t('btn_confirm'), cancelText = t('btn_cancel'), isDanger = false) {
+function showCustomConfirm(title, message, confirmText = t('btn_confirm'), cancelText = t('btn_cancel'), isDanger = false, skipHistoryPush = false) {
     return new Promise(resolve => {
         const overlay = document.getElementById('modalOverlay');
         const modal = document.getElementById('customModal');
@@ -844,8 +844,11 @@ function showCustomConfirm(title, message, confirmText = t('btn_confirm'), cance
 
         overlay.classList.remove('hidden');
         modal.classList.remove('hidden');
-        confirmHistoryPushed = true;
-        pushNavState({ view: currentTab, layer: 'confirm' });
+
+        if (!skipHistoryPush) {
+            confirmHistoryPushed = true;
+            pushNavState({ view: currentTab, layer: 'confirm' });
+        }
         setTimeout(() => confirmBtn.focus(), 50);
 
         const cleanup = (result, fromPopstate = false) => {
@@ -4150,7 +4153,7 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-document.getElementById('cancelSessionBtn').addEventListener('click', async () => {
+async function openQuitSessionConfirm(fromPopstate = false) {
     stopAudio();
     stopAudioEffects();
     const shouldQuit = await showCustomConfirm(
@@ -4158,12 +4161,19 @@ document.getElementById('cancelSessionBtn').addEventListener('click', async () =
         t('confirm_quit_session_msg'),
         t('btn_quit_session'),
         t('btn_continue_session'),
-        true
+        true,
+        fromPopstate
     );
     if (shouldQuit) {
-        exitSessionToHome(false);
+        exitSessionToHome(fromPopstate);
+    } else if (!sessionHistoryPushed && currentNavIdx > 0) {
+        // Falls manuell "Weiterlernen" angetippt wurde (echte User-Geste): Session-State wieder herstellen
+        sessionHistoryPushed = true;
+        pushNavState({ view: currentTab, layer: 'session' });
     }
-});
+}
+
+document.getElementById('cancelSessionBtn').addEventListener('click', () => openQuitSessionConfirm(false));
 
 document.getElementById('toggleSummaryDetailsBtn').addEventListener('click', () => {
     const details = document.getElementById('summaryDetailsContainer');
@@ -4362,13 +4372,11 @@ window.addEventListener('popstate', (e) => {
         return;
     }
 
-    // 3. Aktive Lern-Session -> Sicherheitsabfrage öffnen, Session-State im Verlauf behalten
+    // 3. Aktive Lern-Session -> Sicherheitsabfrage ohne neues pushState öffnen
     const sessionScreen = document.getElementById('sessionScreen');
     if (sessionScreen && !sessionScreen.classList.contains('hidden')) {
         sessionHistoryPushed = false;
-        sessionHistoryPushed = true;
-        pushNavState({ view: currentTab, layer: 'session' });
-        document.getElementById('cancelSessionBtn').click();
+        openQuitSessionConfirm(true);
         return;
     }
 
@@ -4403,14 +4411,27 @@ window.addEventListener('popstate', (e) => {
     }
 });
 
+function ensureMobileRootGuard() {
+    if (!isMobileOrStandalone()) return;
+    if (currentNavIdx === 0) {
+        if (isSessionActive) {
+            sessionHistoryPushed = true;
+            pushNavState({ view: currentTab, layer: 'session' });
+        } else {
+            pushNavState({ view: currentTab });
+        }
+    }
+}
+
+document.addEventListener('pointerdown', ensureMobileRootGuard, { capture: true });
+
 function initAndroidBackHandler() {
     navSeq = 0;
+    currentNavIdx = 0;
     if (isMobileOrStandalone()) {
         history.replaceState({ view: 'root', idx: 0 }, '');
-        pushNavState({ view: 'home' });
     } else {
         history.replaceState({ view: 'home', idx: 0 }, '');
-        currentNavIdx = 0;
     }
 }
 
