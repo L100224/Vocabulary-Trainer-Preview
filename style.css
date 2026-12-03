@@ -238,19 +238,17 @@ main { max-width: 800px; margin: 1rem auto; padding: 0 1rem; }
     transition: width 0.3s ease;
 }
 
-/* TONAL INDIGO FARBWELT */
-.lvl-new { 
-    background-color: #E2E8F0; 
-}
-.lvl-learn { 
-    background-color: #C7D2FE; 
-}
-.lvl-prog { 
-    background-color: #6366F1; 
-}
-.lvl-master { 
-    background-color: #312E81; 
-}
+.lvl-0  { background-color: #E2E8F0; }
+.lvl-1  { background-color: #C7D2FE; }
+.lvl-2  { background-color: #A5B4FC; }
+.lvl-3  { background-color: #818CF8; }
+.lvl-4  { background-color: #6366F1; }
+.lvl-5  { background-color: #4F46E5; }
+.lvl-6  { background-color: #4338CA; }
+.lvl-7  { background-color: #3730A3; }
+.lvl-8  { background-color: #312E81; }
+.lvl-9  { background-color: #252568; }
+.lvl-10 { background-color: #1E1B4B; }
 
 .level-legend {
     display: flex;

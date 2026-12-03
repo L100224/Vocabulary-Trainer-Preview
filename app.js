@@ -1301,14 +1301,17 @@ async function updateDashboard() {
         }
         const totalWordsEl = document.getElementById('statTotalWords');
         if (totalWordsEl) totalWordsEl.textContent = t('stats_total_words', { count: 0 });
-        document.getElementById('barNew').style.width = '0%';
-        document.getElementById('barLearn').style.width = '0%';
-        document.getElementById('barProg').style.width = '0%';
-        document.getElementById('barMaster').style.width = '0%';
+
+        for (let i = 0; i <= 10; i++) {
+            const barEl = document.getElementById(`barLvl${i}`);
+            const lblEl = document.getElementById(`lblLvl${i}`);
+            if (barEl) barEl.style.width = '0%';
+            if (lblEl) lblEl.textContent = '0';
+        }
         return;
     }
-    const words = await getWordsByLanguage(currentLangId);
 
+    const words = await getWordsByLanguage(currentLangId);
     const endOfToday = getEndOfDay(new Date());
 
     const tomorrow = new Date();
@@ -1322,10 +1325,7 @@ async function updateDashboard() {
     let newCount = 0;
     let totalCount = words.length;
 
-    let countLvlNew = 0;
-    let countLvlLearn = 0;
-    let countLvlProg = 0;
-    let countLvlMaster = 0;
+    const levelCounts = new Array(11).fill(0);
 
     const startOfToday = getStartOfDay(new Date());
     let learnedTodayCount = 0;
@@ -1338,7 +1338,8 @@ async function updateDashboard() {
         const grp = w.group || '';
         if (grp) groups.add(grp);
 
-        const lvl = w.level || 0;
+        const lvl = Math.max(0, Math.min(10, w.level || 0));
+        levelCounts[lvl]++;
 
         if (w.lastLearned && w.lastLearned >= startOfToday) {
             learnedTodayCount++;
@@ -1349,7 +1350,6 @@ async function updateDashboard() {
 
         if (lvl === 0) {
             newCount++;
-            countLvlNew++;
             newWordsPerGroup[grp] = (newWordsPerGroup[grp] || 0) + 1;
         } else {
             activeCount++;
@@ -1359,10 +1359,6 @@ async function updateDashboard() {
             } else if (w.nextDue >= startOfTomorrow && w.nextDue <= endOfTomorrow) {
                 dueTomorrow++;
             }
-
-            if (lvl >= 1 && lvl <= 3) countLvlLearn++;
-            else if (lvl >= 4 && lvl <= 7) countLvlProg++;
-            else if (lvl >= 8) countLvlMaster++;
         }
     });
 
@@ -1380,22 +1376,22 @@ async function updateDashboard() {
     if (totalWordsEl) {
         totalWordsEl.textContent = totalCount === 1 ? t('stats_total_word_single') : t('stats_total_words', { count: totalCount });
     }
-    document.getElementById('lblLvlNew').textContent = countLvlNew;
-    document.getElementById('lblLvlLearn').textContent = countLvlLearn;
-    document.getElementById('lblLvlProg').textContent = countLvlProg;
-    document.getElementById('lblLvlMaster').textContent = countLvlMaster;
 
-    if (totalCount > 0) {
-        document.getElementById('barNew').style.width = `${(countLvlNew / totalCount) * 100}%`;
-        document.getElementById('barLearn').style.width = `${(countLvlLearn / totalCount) * 100}%`;
-        document.getElementById('barProg').style.width = `${(countLvlProg / totalCount) * 100}%`;
-        document.getElementById('barMaster').style.width = `${(countLvlMaster / totalCount) * 100}%`;
-    } else {
-        document.getElementById('barNew').style.width = '0%';
-        document.getElementById('barLearn').style.width = '0%';
-        document.getElementById('barProg').style.width = '0%';
-        document.getElementById('barMaster').style.width = '0%';
+    for (let i = 0; i <= 10; i++) {
+        const count = levelCounts[i];
+        const lblEl = document.getElementById(`lblLvl${i}`);
+        const barEl = document.getElementById(`barLvl${i}`);
+
+        if (lblEl) lblEl.textContent = count;
+        if (barEl) {
+            barEl.style.width = totalCount > 0 ? `${(count / totalCount) * 100}%` : '0%';
+            barEl.title = i === 0
+                ? `${t('lbl_lvl_0')} (0): ${count}`
+                : `${t('th_level')} ${i}: ${count}`;
+        }
     }
+
+    // ... Rest von updateDashboard() bleibt unverändert
     const wordList = words.filter(w => w.type !== 'sentence');
     const sentenceList = words.filter(w => w.type === 'sentence');
 

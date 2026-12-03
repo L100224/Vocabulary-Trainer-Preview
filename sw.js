@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocab-trainer-v1.0.18';
+const CACHE_NAME = 'vocab-trainer-v1.0.19';
 
 // Alle Dateien, die für den Offline-Betrieb benötigt werden
 const ASSETS_TO_CACHE = [
