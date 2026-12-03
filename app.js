@@ -1304,10 +1304,12 @@ async function updateDashboard() {
 
         for (let i = 0; i <= 10; i++) {
             const barEl = document.getElementById(`barLvl${i}`);
-            const lblEl = document.getElementById(`lblLvl${i}`);
             if (barEl) barEl.style.width = '0%';
-            if (lblEl) lblEl.textContent = '0';
         }
+        ['lblLvl1_2', 'lblLvl3_4', 'lblLvl5_6', 'lblLvl7_8', 'lblLvl9_10'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = '0';
+        });
         return;
     }
 
@@ -1379,10 +1381,7 @@ async function updateDashboard() {
 
     for (let i = 0; i <= 10; i++) {
         const count = levelCounts[i];
-        const lblEl = document.getElementById(`lblLvl${i}`);
         const barEl = document.getElementById(`barLvl${i}`);
-
-        if (lblEl) lblEl.textContent = count;
         if (barEl) {
             barEl.style.width = totalCount > 0 ? `${(count / totalCount) * 100}%` : '0%';
             barEl.title = i === 0
@@ -1391,7 +1390,12 @@ async function updateDashboard() {
         }
     }
 
-    // ... Rest von updateDashboard() bleibt unverändert
+    document.getElementById('lblLvl1_2').textContent = levelCounts[1] + levelCounts[2];
+    document.getElementById('lblLvl3_4').textContent = levelCounts[3] + levelCounts[4];
+    document.getElementById('lblLvl5_6').textContent = levelCounts[5] + levelCounts[6];
+    document.getElementById('lblLvl7_8').textContent = levelCounts[7] + levelCounts[8];
+    document.getElementById('lblLvl9_10').textContent = levelCounts[9] + levelCounts[10];
+    
     const wordList = words.filter(w => w.type !== 'sentence');
     const sentenceList = words.filter(w => w.type === 'sentence');
 
