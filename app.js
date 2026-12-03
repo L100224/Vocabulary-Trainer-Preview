@@ -2294,6 +2294,7 @@ let statsPerfect = 0;
 let statsErrors = 0;
 let sessionStartTime = 0;
 let sessionWordRecords = new Map();
+let sessionAllWords = [];
 
 let matchSelectedCard = null;
 let matchPairsLeft = 0;
@@ -2592,6 +2593,7 @@ function startSessionFlow(wordArray, isCramming, isSentenceLesson = false) {
     isSessionActive = true;
     pushNavState({ view: 'session' });
     sessionStages = [];
+    sessionAllWords = wordArray;
     currentStageIndex = 0;
 
     sessionWordRecords = new Map();
@@ -2652,7 +2654,7 @@ function startSessionFlow(wordArray, isCramming, isSentenceLesson = false) {
                 });
             });
         } else if (newWords.length > 0) {
-            sessionStages.push({ type: 'TYPING', words: newWords, title: t('matching_stage_title_new_simple') });
+            sessionStages.push({ type: 'TYPING', words: newWords, title: t('matching_stage_title_new_simple'), needsInitialHelp: true });
             if (sessionInitialCount >= 2 && wordsOnly.length >= 2) {
                 sessionStages.push({
                     type: 'BLITZ',
@@ -2717,6 +2719,9 @@ function startTypingStage(stage) {
 
     stageQueue = stage.words.map(w => {
         const isSent = (w.type === 'sentence');
+        const askForeign = isSent ? false : (Math.random() > 0.5);
+        const giveInitialHelp = Boolean(stage.needsInitialHelp && !isSent && w.level === 0);
+
         return {
             ...w,
             isBrandNew: (w.level === 0),
@@ -2725,13 +2730,12 @@ function startTypingStage(stage) {
             sessionErrors: 0,
             errorsToForeign: 0,
             errorsToGerman: 0,
-            helpActiveToForeign: false,
-            helpActiveToGerman: false,
+            helpActiveToForeign: giveInitialHelp && askForeign,
+            helpActiveToGerman: giveInitialHelp && !askForeign,
             needsBlindCheck: false,
             consecutiveSuccess: 0,
             targetSuccess: 2,
-            // SÄTZE: Immer zuerst Fremdsprache -> Muttersprache (askForeign = false)
-            askForeign: isSent ? false : (Math.random() > 0.5)
+            askForeign
         };
     });
 
@@ -3219,7 +3223,7 @@ function initSlotDragAndDrop(slot, pool) {
     slot.addEventListener('pointercancel', endDrag);
 }
 
-function renderHintOptions(currentWord, stageWords, askForeign) {
+async function renderHintOptions(currentWord, stageWords, askForeign) {
     const container = document.getElementById('hintOptionsContainer');
     if (!container) return;
     container.innerHTML = '';
@@ -3237,8 +3241,26 @@ function renderHintOptions(currentWord, stageWords, askForeign) {
     const targetRaw = askForeign ? currentWord.foreign : currentWord.german;
     const targetClean = getCleanForm(targetRaw);
 
-    const otherWords = stageWords.filter(w => w.id !== currentWord.id);
-    const shuffledOthers = otherWords.sort(() => 0.5 - Math.random());
+    const candidateMap = new Map();
+    const addCandidates = (list) => {
+        if (!list) return;
+        for (const w of list) {
+            if (w.id !== currentWord.id && w.type !== 'sentence' && !candidateMap.has(w.id)) {
+                candidateMap.set(w.id, w);
+            }
+        }
+    };
+
+    addCandidates(stageWords);
+    addCandidates(sessionAllWords);
+
+    if (candidateMap.size < 3 && currentWord.langId) {
+        const dbWords = await getWordsByLanguage(currentWord.langId);
+        if (!currentWordObj || currentWordObj.id !== currentWord.id) return;
+        addCandidates(dbWords);
+    }
+
+    const shuffledOthers = Array.from(candidateMap.values()).sort(() => 0.5 - Math.random());
     const distractors = [];
 
     for (let w of shuffledOthers) {
