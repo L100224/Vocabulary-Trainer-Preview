@@ -283,7 +283,10 @@ function playStreakNumberAnimation(oldVal, newVal) {
     badge.classList.add('streak-pop');
     setTimeout(() => badge.classList.remove('streak-pop'), 850);
 
+    const spacerVal = String(oldVal).length > String(newVal).length ? oldVal : newVal;
+
     wrapper.innerHTML = `
+        <span class="streak-count streak-spacer" aria-hidden="true">${spacerVal}</span>
         <span class="slide-digit current-digit">${oldVal}</span>
         <span class="slide-digit incoming-digit">${newVal}</span>
     `;
