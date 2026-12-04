@@ -1,6 +1,5 @@
-const CACHE_NAME = 'vocab-trainer-v1.0.24';
+const CACHE_NAME = 'vocab-trainer-v1.0.25';
 
-// Alle Dateien, die für den Offline-Betrieb benötigt werden
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -13,7 +12,6 @@ const ASSETS_TO_CACHE = [
   './favicon_512.png'
 ];
 
-// Installation: Dateien cachen
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -22,7 +20,6 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Aktivierung: Alte Caches aufräumen
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -37,7 +34,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch-Event mit zusätzlicher Flaggen-Laufzeit-Cache-Strategie
 self.addEventListener('fetch', (event) => {
   if (event.request.url.includes('flagcdn.com')) {
     event.respondWith(
