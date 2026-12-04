@@ -3330,6 +3330,7 @@ function syncSessionViewport() {
     if (!sessionScreen || sessionScreen.classList.contains('hidden')) return;
 
     updateBaseViewportHeight();
+    sessionScreen.classList.toggle('keyboard-open', isVirtualKeyboardOpen());
     if (window.visualViewport) {
         const vv = window.visualViewport;
         sessionScreen.style.height = `${vv.height}px`;
@@ -3341,6 +3342,7 @@ function syncSessionViewport() {
 function resetSessionViewport() {
     const sessionScreen = document.getElementById('sessionScreen');
     if (!sessionScreen) return;
+    sessionScreen.classList.remove('keyboard-open');
     sessionScreen.style.height = '';
     sessionScreen.style.top = '';
     sessionScreen.style.bottom = '';

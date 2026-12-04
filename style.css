@@ -646,6 +646,10 @@ input:checked + .slider:before {
     flex-shrink: 0;
 }
 
+#sessionScreen.keyboard-open .session-header {
+    display: none;
+}
+
 .btn-close-icon {
     background: none;
     border: none;
