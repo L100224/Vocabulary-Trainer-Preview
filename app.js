@@ -3322,7 +3322,7 @@ function updateBaseViewportHeight() {
 function isVirtualKeyboardOpen() {
     updateBaseViewportHeight();
     const currentHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    return baseViewportHeight > 0 && currentHeight < baseViewportHeight * 0.82;
+    return baseViewportHeight > 0 && (baseViewportHeight - currentHeight) > 120;
 }
 
 function syncSessionViewport() {
@@ -3431,6 +3431,7 @@ function focusAnswerInput(cursorIndex = null) {
     } catch (err) {}
 
     renderAnswerMirror();
+    syncSessionViewport();
     requestAnimationFrame(centerInputAndHints);
     setTimeout(centerInputAndHints, 280);
 
