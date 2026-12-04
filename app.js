@@ -3296,13 +3296,42 @@ async function renderHintOptions(currentWord, stageWords, askForeign) {
         card.addEventListener('click', () => {
             const input = document.getElementById('answerInput');
             input.value = optText;
-            input.focus();
-            renderAnswerMirror();
+            focusAnswerInput(optText.length);
         });
         container.appendChild(card);
     });
 
     container.classList.remove('hidden');
+}
+
+let pendingFocusFrame = null;
+
+function focusAnswerInput(cursorIndex = null) {
+    if (pendingFocusFrame) {
+        cancelAnimationFrame(pendingFocusFrame);
+        pendingFocusFrame = null;
+    }
+
+    const inputEl = document.getElementById('answerInput');
+    if (!inputEl || inputEl.disabled || inputEl.readOnly) return;
+
+    void inputEl.offsetWidth;
+    inputEl.focus({ preventScroll: true });
+
+    const pos = cursorIndex !== null ? cursorIndex : inputEl.value.length;
+    try {
+        inputEl.setSelectionRange(pos, pos);
+    } catch (err) {}
+
+    renderAnswerMirror();
+}
+
+function scheduleAnswerInputFocus(cursorIndex = null) {
+    if (pendingFocusFrame) cancelAnimationFrame(pendingFocusFrame);
+    pendingFocusFrame = requestAnimationFrame(() => {
+        pendingFocusFrame = null;
+        focusAnswerInput(cursorIndex);
+    });
 }
 
 async function nextWordInStage() {
@@ -3311,6 +3340,8 @@ async function nextWordInStage() {
     const inputEl = document.getElementById('answerInput');
     inputEl.value = '';
     inputEl.disabled = false;
+    inputEl.readOnly = false;
+    inputEl.name = 'otc_vocab_' + Math.random().toString(36).slice(2, 7);
     renderAnswerMirror();
     document.getElementById('feedbackBox').classList.add('hidden');
     actionButtons.classList.remove('hidden');
@@ -3355,7 +3386,7 @@ async function nextWordInStage() {
     if (currentWordObj.askForeign) {
         document.getElementById('questionDirection').textContent = t('translate_to_target', { target: currentBaseLangName });
         displayText = parseVocabField(currentWordObj.german, isSent).display;
-        questionFlag.src = cachedNativeFlag || await ensureNativeFlag();
+        questionFlag.src = cachedNativeFlag || `https://flagcdn.com/h120/${getCountryCode(currentUiLang)}.png`;
         questionFlag.alt = getNativeLanguageName();
         replayAudioBtn.classList.add('hidden');
     } else {
@@ -3434,7 +3465,7 @@ async function nextWordInStage() {
             board.classList.add('hidden');
             // Prüfen-Button für die Tastatureingabe immer sofort freigeben!
             document.getElementById('checkBtn').disabled = false;
-            document.getElementById('answerInput').focus();
+            scheduleAnswerInputFocus(0);
         }
         // Toggle-Button: Zwischen Tastatur und Kacheln wechseln
         toggleBtn.onclick = () => {
@@ -3444,7 +3475,7 @@ async function nextWordInStage() {
                 keyboardArea.classList.remove('hidden');
                 toggleBtn.textContent = t('btn_switch_to_tiles');
                 document.getElementById('checkBtn').disabled = false;
-                document.getElementById('answerInput').focus();
+                scheduleAnswerInputFocus();
             } else {
                 currentSentenceInputMode = 'tiles';
                 keyboardArea.classList.add('hidden');
@@ -3459,7 +3490,7 @@ async function nextWordInStage() {
         keyboardArea.classList.remove('hidden');
         toggleWrap.classList.add('hidden');
         document.getElementById('checkBtn').disabled = false;
-        document.getElementById('answerInput').focus();
+        scheduleAnswerInputFocus(0);
     }
 }
 
@@ -3508,7 +3539,7 @@ function renderAnswerMirror() {
     if (!mirrorWrapEl || !mirrorBoxEl || !mirrorInputEl) return;
 
     const val = mirrorInputEl.value;
-    const isDisabled = mirrorInputEl.disabled;
+    const isDisabled = mirrorInputEl.disabled || mirrorInputEl.readOnly;
     const isFocused = !isDisabled && (document.activeElement === mirrorInputEl);
 
     mirrorWrapEl.classList.toggle('focused', isFocused);
@@ -3565,20 +3596,24 @@ if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
     let touchStartY = 0;
 
     mirrorWrapEl.addEventListener('mousedown', (e) => {
-        if (mirrorInputEl.disabled) return;
+        if (mirrorInputEl.disabled || mirrorInputEl.readOnly) return;
         e.preventDefault();
     });
 
     mirrorWrapEl.addEventListener('touchstart', (e) => {
-        if (mirrorInputEl.disabled) return;
+        if (mirrorInputEl.disabled || mirrorInputEl.readOnly) return;
         const t = e.touches[0];
         touchStartX = t.clientX;
         touchStartY = t.clientY;
     }, { passive: true });
 
     mirrorWrapEl.addEventListener('touchend', (e) => {
-        if (mirrorInputEl.disabled) return;
+        if (mirrorInputEl.disabled || mirrorInputEl.readOnly) return;
         if (document.activeElement !== mirrorInputEl) return;
+
+        if (window.visualViewport && window.visualViewport.height >= window.innerHeight * 0.85) {
+            return;
+        }
 
         const t = e.changedTouches[0];
         const dist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
@@ -3591,11 +3626,16 @@ if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
     });
 
     mirrorWrapEl.addEventListener('click', (e) => {
-        if (mirrorInputEl.disabled) return;
+        if (mirrorInputEl.disabled || mirrorInputEl.readOnly) return;
         const idx = getMirrorTapCharIndex(mirrorBoxEl, e.clientX, e.clientY, mirrorInputEl.value.length);
-        mirrorInputEl.focus({ preventScroll: true });
-        try { mirrorInputEl.setSelectionRange(idx, idx); } catch (err) {}
-        renderAnswerMirror();
+
+        if (document.activeElement === mirrorInputEl &&
+            window.visualViewport &&
+            window.visualViewport.height >= window.innerHeight * 0.85) {
+            mirrorInputEl.blur();
+        }
+
+        focusAnswerInput(idx);
     });
 
     ['input', 'keyup', 'focus', 'blur', 'select'].forEach(evt => {
@@ -3655,7 +3695,7 @@ async function handleResult(matchResult) {
     stopAudio();
 
     const answerInputEl = document.getElementById('answerInput');
-    answerInputEl.disabled = true;
+    answerInputEl.readOnly = true;
     answerInputEl.blur();
     renderAnswerMirror();
 
@@ -3842,7 +3882,6 @@ async function handleResult(matchResult) {
                 await updateData('words', dbWord);
             }
             updateProgress();
-            document.getElementById('nextBtn').focus();
             return;
         }
 
@@ -3865,7 +3904,6 @@ async function handleResult(matchResult) {
             askForeign: currentWordObj.askForeign
         });
     }
-    document.getElementById('nextBtn').focus();
 }
 
 // BLITZ STAGE

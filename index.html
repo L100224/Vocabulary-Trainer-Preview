@@ -366,21 +366,23 @@
            <!-- EINGABE-BEREICH -->
             <div class="input-area mirror-wrap" id="keyboardInputArea">
                 <div class="answer-mirror" id="answerMirror" aria-hidden="true"></div>
-                <input type="text"
+                <input type="password"
                     class="mirror-hidden-input"
                     id="answerInput"
-                    autocomplete="off"
+                    name="otc_vocab_entry"
+                    autocomplete="one-time-code"
                     aria-autocomplete="none"
                     autocorrect="off"
                     autocapitalize="none"
                     spellcheck="false"
                     writingsuggestions="false"
+                    data-1p-ignore="true"
                     data-lpignore="true"
                     data-bwignore="true"
+                    data-form-type="other"
                     enterkeyhint="done"
                     data-i18n-placeholder="placeholder_answer"
                     placeholder="Antwort eingeben...">
-            </div>
 
             <!-- INTERAKTIVES SATZBAU-KACHEL-BOARD -->
             <div id="sentenceBoard" class="sentence-board hidden">
