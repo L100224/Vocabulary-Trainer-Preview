@@ -3316,6 +3316,8 @@ function focusAnswerInput(cursorIndex = null) {
     if (!inputEl || inputEl.disabled || inputEl.readOnly) return;
 
     // Style & Layout erzwingen, damit CSS (-webkit-text-security: disc)
+    inputEl.removeAttribute('inputmode');
+    inputEl.style.webkitTextSecurity = 'disc';
     // vor dem Fokus garantiert fertig berechnet ist:
     void inputEl.offsetWidth;
     getComputedStyle(inputEl).webkitTextSecurity;
