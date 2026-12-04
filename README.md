@@ -49,7 +49,7 @@ This vocabulary trainer is designed to help you learn vocabulary in a relaxed an
 - 🔥 **Daily Streak:** A streak counter for each language keeps you motivated to complete at least a quick session every day (including a streak recovery feature in case you miss a day).
 - 🔊 **Text-to-Speech:** You can choose whether the foreign language term is read aloud automatically when it appears or only when you click the speaker icon.
   - **Offline Text-to-Speech:** Can be enabled in the settings. Requirement: The corresponding language pack must be installed on your device's operating system. Since voice quality varies significantly between devices, it is recommended to test this for your specific language.
-- 🌐 **Language Support & App Translations:** The app already supports multiple languages: German, English, Spanish, French, and Italian. As some translations may still be incomplete, certain parts of the app may not yet be available in all supported languages.
+- 🌐 **App Language:** The app already supports multiple languages: German, English, Spanish, French, and Italian. As some translations may still be incomplete, certain parts of the app may not yet be available in all supported languages.
 
 
 ## 🚀 Getting Started: Adding Vocabulary
@@ -168,7 +168,7 @@ Dieser Vokabeltrainer soll dir dabei helfen, Vokabeln entspannt und effektiv zu 
 - 🔊 **Sprachausgabe (Text-to-Speech):**
   - Du kannst einstellen, ob die Fremdsprache beim Erscheinen automatisch vorgelesen wird oder nur per Klick auf das Lautsprecher-Symbol.
   - **Offline-Sprachausgabe:** Kann in den Einstellungen aktiviert werden. Voraussetzung: Im Betriebssystem deines Geräts muss ein entsprechendes Sprachpaket installiert sein. Da die Qualität der Stimmen je nach Gerät stark variiert, solltest du das für deine Sprache erst ausprobieren.
-- 🌐 **Sprachbasis & App-Übersetzungen:** Die App unterstützt bereits mehrere Sprachen: Deutsch, Englisch, Spanisch, Französisch und Italienisch. Da die Übersetzungen teilweise noch unvollständig sein können, sind möglicherweise einzelne Bereiche der App noch nicht in allen verfügbaren Sprachen übersetzt.
+- 🌐 **App Sprache:** Die App unterstützt bereits mehrere Sprachen: Deutsch, Englisch, Spanisch, Französisch und Italienisch. Da die Übersetzungen teilweise noch unvollständig sein können, sind möglicherweise einzelne Bereiche der App noch nicht in allen verfügbaren Sprachen übersetzt.
 
 
 
