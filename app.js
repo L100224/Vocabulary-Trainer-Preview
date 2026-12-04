@@ -2694,6 +2694,7 @@ function startSessionFlow(wordArray, isCramming, isSentenceLesson = false) {
     document.getElementById('appMain').classList.add('hidden');
     document.getElementById('bottomNav').classList.add('hidden');
     document.getElementById('sessionScreen').classList.remove('hidden');
+    syncSessionViewport();
 
     updateProgress();
     runStage(0);
@@ -3302,6 +3303,110 @@ async function renderHintOptions(currentWord, stageWords, askForeign) {
     });
 
     container.classList.remove('hidden');
+    requestAnimationFrame(centerInputAndHints);
+}
+
+let baseViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+let lastViewportWidth = window.innerWidth;
+
+function updateBaseViewportHeight() {
+    const currentHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (Math.abs(window.innerWidth - lastViewportWidth) > 40) {
+        lastViewportWidth = window.innerWidth;
+        baseViewportHeight = currentHeight;
+    } else if (currentHeight > baseViewportHeight) {
+        baseViewportHeight = currentHeight;
+    }
+}
+
+function isVirtualKeyboardOpen() {
+    updateBaseViewportHeight();
+    const currentHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    return baseViewportHeight > 0 && currentHeight < baseViewportHeight * 0.82;
+}
+
+function syncSessionViewport() {
+    const sessionScreen = document.getElementById('sessionScreen');
+    if (!sessionScreen || sessionScreen.classList.contains('hidden')) return;
+
+    updateBaseViewportHeight();
+    if (window.visualViewport) {
+        const vv = window.visualViewport;
+        sessionScreen.style.height = `${vv.height}px`;
+        sessionScreen.style.top = `${vv.offsetTop}px`;
+        sessionScreen.style.bottom = 'auto';
+    }
+}
+
+function resetSessionViewport() {
+    const sessionScreen = document.getElementById('sessionScreen');
+    if (!sessionScreen) return;
+    sessionScreen.style.height = '';
+    sessionScreen.style.top = '';
+    sessionScreen.style.bottom = '';
+}
+
+function centerInputAndHints() {
+    const sessionScreen = document.getElementById('sessionScreen');
+    const container = document.getElementById('standardSessionArea');
+    const inputArea = document.getElementById('keyboardInputArea');
+    const hintContainer = document.getElementById('hintOptionsContainer');
+
+    if (!sessionScreen || sessionScreen.classList.contains('hidden')) return;
+    if (!container || container.classList.contains('hidden')) return;
+    if (!inputArea || inputArea.classList.contains('hidden')) return;
+
+    syncSessionViewport();
+
+    // Wenn alles zusammen bereits in den freien oberen Bereich passt,
+    // zentriert Flexbox (safe center) automatisch sauber.
+    if (container.scrollHeight <= container.clientHeight + 2) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const inputRect = inputArea.getBoundingClientRect();
+
+    let groupTop = inputRect.top;
+    let groupBottom = inputRect.bottom;
+
+    // Wenn Hilfekarten sichtbar sind, als gemeinsamen Block mit dem Input behandeln
+    if (hintContainer && !hintContainer.classList.contains('hidden') && hintContainer.children.length > 0) {
+        const hintRect = hintContainer.getBoundingClientRect();
+        groupBottom = Math.max(groupBottom, hintRect.bottom);
+    }
+
+    const groupHeight = groupBottom - groupTop;
+    const containerCenterY = containerRect.top + containerRect.height / 2;
+    const groupCenterY = groupTop + groupHeight / 2;
+
+    let delta = groupCenterY - containerCenterY;
+
+    // Falls der Block (Input + Hints) höher als der verfügbare Platz ist,
+    // zumindest das Eingabefeld sicher oben sichtbar halten
+    if (groupHeight > containerRect.height - 16) {
+        delta = groupTop - (containerRect.top + 8);
+    }
+
+    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+    const targetScroll = Math.max(0, Math.min(maxScroll, container.scrollTop + delta));
+
+    container.scrollTo({ top: targetScroll, behavior: 'smooth' });
+}
+
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+        syncSessionViewport();
+        if (document.activeElement === document.getElementById('answerInput')) {
+            requestAnimationFrame(centerInputAndHints);
+        }
+    });
+    window.visualViewport.addEventListener('scroll', syncSessionViewport);
+} else {
+    window.addEventListener('resize', () => {
+        syncSessionViewport();
+        if (document.activeElement === document.getElementById('answerInput')) {
+            requestAnimationFrame(centerInputAndHints);
+        }
+    });
 }
 
 let pendingFocusFrame = null;
@@ -3324,6 +3429,9 @@ function focusAnswerInput(cursorIndex = null) {
     } catch (err) {}
 
     renderAnswerMirror();
+    requestAnimationFrame(centerInputAndHints);
+    setTimeout(centerInputAndHints, 280);
+
 }
 
 function scheduleAnswerInputFocus(cursorIndex = null) {
@@ -3343,6 +3451,7 @@ async function nextWordInStage() {
     inputEl.readOnly = false;
     inputEl.name = 'otc_vocab_' + Math.random().toString(36).slice(2, 7);
     renderAnswerMirror();
+    if (standardSessionArea) standardSessionArea.scrollTop = 0;
     document.getElementById('feedbackBox').classList.add('hidden');
     actionButtons.classList.remove('hidden');
     nextButtonContainer.classList.add('hidden');
@@ -3611,7 +3720,8 @@ if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
         if (mirrorInputEl.disabled || mirrorInputEl.readOnly) return;
         if (document.activeElement !== mirrorInputEl) return;
 
-        if (window.visualViewport && window.visualViewport.height >= window.innerHeight * 0.85) {
+        // Wenn Tastatur weggedrückt wurde, click normal durchlassen!
+        if (!isVirtualKeyboardOpen()) {
             return;
         }
 
@@ -3623,15 +3733,14 @@ if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
         const idx = getMirrorTapCharIndex(mirrorBoxEl, t.clientX, t.clientY, mirrorInputEl.value.length);
         try { mirrorInputEl.setSelectionRange(idx, idx); } catch (err) {}
         renderAnswerMirror();
+        requestAnimationFrame(centerInputAndHints);
     });
 
     mirrorWrapEl.addEventListener('click', (e) => {
         if (mirrorInputEl.disabled || mirrorInputEl.readOnly) return;
         const idx = getMirrorTapCharIndex(mirrorBoxEl, e.clientX, e.clientY, mirrorInputEl.value.length);
 
-        if (document.activeElement === mirrorInputEl &&
-            window.visualViewport &&
-            window.visualViewport.height >= window.innerHeight * 0.85) {
+        if (document.activeElement === mirrorInputEl && !isVirtualKeyboardOpen()) {
             mirrorInputEl.blur();
         }
 
@@ -3908,6 +4017,9 @@ async function handleResult(matchResult) {
 
 // BLITZ STAGE
 function startBlitzStage(stage) {
+    const ansEl = document.getElementById('answerInput');
+    if (ansEl) ansEl.blur();
+    syncSessionViewport();
     standardSessionArea.classList.add('hidden');
     actionButtons.classList.add('hidden');
     nextButtonContainer.classList.add('hidden');
@@ -4027,6 +4139,7 @@ function finishSession() {
     stopAudio();
     updateProgress();
     document.getElementById('sessionScreen').classList.add('hidden');
+    resetSessionViewport();
     if (!isCrammingMode) {
         onSmartLessonCompleted();
     }
@@ -4321,6 +4434,7 @@ function exitSessionToHome(fromPopstate = false) {
     stopAudio();
     stopAudioEffects();
     document.getElementById('sessionScreen').classList.add('hidden');
+    resetSessionViewport();
     matchingButtonContainer.classList.add('hidden');
     document.getElementById('appHeader').classList.remove('hidden');
     document.getElementById('appMain').classList.remove('hidden');
