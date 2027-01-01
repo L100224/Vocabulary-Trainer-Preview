@@ -214,7 +214,7 @@ main { max-width: 800px; margin: 1rem auto; padding: 0 1rem; }
     font-weight: 600;
 }
 
-/* FORTSCHRITTSBALKEN & LEGENDE */
+/* BALKENDIAGRAMM (STUFEN 1-10) */
 .levels-overview {
     margin-top: 1rem;
     padding-top: 0.85rem;
@@ -224,26 +224,44 @@ main { max-width: 800px; margin: 1rem auto; padding: 0 1rem; }
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--text-muted);
-    margin-bottom: 0.5rem;
-}
-.level-bars {
-    display: flex;
-    height: 12px;
-    border-radius: 999px;
-    overflow: hidden;
-    background-color: #E2E8F0;
-    gap: 2px;
-}
-.level-bars.has-words {
-    background-color: #FFFFFF;
-}
-.level-segment {
-    height: 100%;
-    transition: width 0.3s ease;
-    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+    margin-bottom: 0.65rem;
 }
 
-.lvl-0  { background-color: #E2E8F0; }
+.chart-bars-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+    align-items: end;
+}
+@media (min-width: 520px) {
+    .chart-bars-grid { gap: 10px; }
+}
+
+.chart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 80px; /* 60px max. Balkenhöhe + 20px Platz für die Zahl darüber */
+}
+
+.chart-val {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.chart-bar {
+    width: 100%;
+    max-width: 34px;
+    border-radius: 5px 5px 2px 2px;
+    transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .lvl-1  { background-color: #C7D2FE; }
 .lvl-2  { background-color: #A5B4FC; }
 .lvl-3  { background-color: #818CF8; }
@@ -255,21 +273,38 @@ main { max-width: 800px; margin: 1rem auto; padding: 0 1rem; }
 .lvl-9  { background-color: #252568; }
 .lvl-10 { background-color: #1E1B4B; }
 
-.level-legend {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.6rem;
-    font-size: 0.75rem;
-    color: var(--text-muted);
+.chart-axis-labels {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+    margin-top: 5px;
+    padding-top: 6px;
+    border-top: 1.5px solid #E2E8F0;
 }
-.legend-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-right: 3px;
+@media (min-width: 520px) {
+    .chart-axis-labels { gap: 10px; }
+}
+
+.chart-lbl-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chart-lbl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 4px;
+    background-color: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 5px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748B;
+    font-variant-numeric: tabular-nums;
 }
 
 button { cursor: pointer; border: none; padding: 0.75rem 1rem; border-radius: 6px; font-size: 1rem; font-weight: 500; transition: 0.2s; }

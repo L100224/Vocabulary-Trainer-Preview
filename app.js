@@ -1307,6 +1307,48 @@ document.getElementById('addLangForm').addEventListener('submit', async (e) => {
     showToast(t('toast_lang_added', { name: uniqueName }));
 });
 
+function renderLevelChart(levelCounts) {
+    const barsContainer = document.getElementById('levelChartBars');
+    const labelsContainer = document.getElementById('levelChartLabels');
+    if (!barsContainer || !labelsContainer) return;
+
+    const counts = (levelCounts || []).slice(1, 11); // Nur Stufen 1 bis 10 (ohne Stufe 0)
+    const maxVal = Math.max(...counts, 0);
+    const maxHeightPx = 60;
+
+    let barsHtml = '';
+    let labelsHtml = '';
+
+    for (let i = 0; i < 10; i++) {
+        const lvl = i + 1;
+        const count = counts[i] || 0;
+        const h = (count > 0 && maxVal > 0)
+            ? Math.max(4, Math.round((count / maxVal) * maxHeightPx))
+            : 0;
+
+        // Bei 0 wird gar kein Balken-Element gerendert
+        const barHtml = count > 0
+            ? `<div class="chart-bar lvl-${lvl}" style="height: ${h}px;"></div>`
+            : '';
+
+        barsHtml += `
+            <div class="chart-col">
+                <span class="chart-val">${count}</span>
+                ${barHtml}
+            </div>
+        `;
+
+        labelsHtml += `
+            <div class="chart-lbl-cell">
+                <span class="chart-lbl">${lvl}</span>
+            </div>
+        `;
+    }
+
+    barsContainer.innerHTML = barsHtml;
+    labelsContainer.innerHTML = labelsHtml;
+}
+
 // ==========================================
 // DASHBOARD STATISTIKEN
 // ==========================================
@@ -1326,21 +1368,7 @@ async function updateDashboard() {
         const totalWordsEl = document.getElementById('statTotalWords');
         if (totalWordsEl) totalWordsEl.textContent = t('stats_total_words', { count: 0 });
 
-        const barsContainer = document.querySelector('.level-bars');
-        if (barsContainer) barsContainer.classList.remove('has-words');
-
-        for (let i = 0; i <= 10; i++) {
-            const barEl = document.getElementById(`barLvl${i}`);
-            if (barEl) {
-                barEl.style.width = '0%';
-                barEl.style.display = 'none';
-            }
-        }
-
-        ['lblLvl1_2', 'lblLvl3_4', 'lblLvl5_6', 'lblLvl7_8', 'lblLvl9_10'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = '0';
-        });
+        renderLevelChart(new Array(11).fill(0));
         return;
     }
 
@@ -1410,26 +1438,7 @@ async function updateDashboard() {
         totalWordsEl.textContent = totalCount === 1 ? t('stats_total_word_single') : t('stats_total_words', { count: totalCount });
     }
 
-    const barsContainer = document.querySelector('.level-bars');
-    if (barsContainer) barsContainer.classList.toggle('has-words', totalCount > 0);
-
-    for (let i = 0; i <= 10; i++) {
-        const count = levelCounts[i];
-        const barEl = document.getElementById(`barLvl${i}`);
-        if (barEl) {
-            barEl.style.display = count > 0 ? '' : 'none';
-            barEl.style.width = totalCount > 0 ? `${(count / totalCount) * 100}%` : '0%';
-            barEl.title = i === 0
-                ? `${t('lbl_lvl_0')} (0): ${count}`
-                : `${t('th_level')} ${i}: ${count}`;
-        }
-    }
-
-    document.getElementById('lblLvl1_2').textContent = levelCounts[1] + levelCounts[2];
-    document.getElementById('lblLvl3_4').textContent = levelCounts[3] + levelCounts[4];
-    document.getElementById('lblLvl5_6').textContent = levelCounts[5] + levelCounts[6];
-    document.getElementById('lblLvl7_8').textContent = levelCounts[7] + levelCounts[8];
-    document.getElementById('lblLvl9_10').textContent = levelCounts[9] + levelCounts[10];
+    renderLevelChart(levelCounts);
 
     const wordList = words.filter(w => w.type !== 'sentence');
     const sentenceList = words.filter(w => w.type === 'sentence');
