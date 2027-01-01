@@ -335,8 +335,15 @@ function isSentenceCandidate(str) {
     if (!str) return false;
     const clean = str.trim();
     if (/[.!?]$/.test(clean)) return true;
-    const wordCount = clean.split(/\s+/).filter(w => w.length > 0).length;
-    return wordCount >= 4;
+    if (/^\[(der|die|das|le|la|l'|les|un|une|the|el|los|las|il|lo|gli)\]/i.test(clean)) {
+        return false;
+    }
+    const firstPart = clean.split(';')[0]
+        .replace(/\(.*?\)/g, '')
+        .replace(/^\[.*?\]\s*/, '')
+        .trim();
+    const wordCount = firstPart.split(/\s+/).filter(w => w.length > 0).length;
+    return wordCount >= 5;
 }
 
 function cleanInputSyntax(str) {
@@ -2219,8 +2226,9 @@ document.getElementById('fileImport').addEventListener('change', (e) => {
                 const parsedFo = parseVocabField(cleanFo, itemIsSent);
 
                 const exact = existingWords.find(ex => {
-                    const exDe = parseVocabField(ex.german);
-                    const exFo = parseVocabField(ex.foreign);
+                    const exIsSent = (ex.type === 'sentence');
+                    const exDe = parseVocabField(ex.german, exIsSent);
+                    const exFo = parseVocabField(ex.foreign, exIsSent);
                     return parsedDe.variants.some(v => exDe.variants.some(x => getVariantSignature(x) === getVariantSignature(v))) &&
                         parsedFo.variants.some(v => exFo.variants.some(x => getVariantSignature(x) === getVariantSignature(v)));
                 });
@@ -2235,12 +2243,14 @@ document.getElementById('fileImport').addEventListener('change', (e) => {
                         mergedCount++;
                     }
                 } else {
-                    const matchDe = existingWords.find(ex =>
-                        parsedDe.variants.some(v => parseVocabField(ex.german).variants.some(x => getVariantSignature(x) === getVariantSignature(v)))
-                    );
-                    const matchFo = existingWords.find(ex =>
-                        parsedFo.variants.some(v => parseVocabField(ex.foreign).variants.some(x => getVariantSignature(x) === getVariantSignature(v)))
-                    );
+                    const matchDe = existingWords.find(ex => {
+                        const exIsSent = (ex.type === 'sentence');
+                        return parsedDe.variants.some(v => parseVocabField(ex.german, exIsSent).variants.some(x => getVariantSignature(x) === getVariantSignature(v)));
+                    });
+                    const matchFo = existingWords.find(ex => {
+                        const exIsSent = (ex.type === 'sentence');
+                        return parsedFo.variants.some(v => parseVocabField(ex.foreign, exIsSent).variants.some(x => getVariantSignature(x) === getVariantSignature(v)));
+                    });
 
                     if (matchDe) {
                         matchDe.foreign = mergeUniqueVariants(matchDe.foreign, cleanFo);
