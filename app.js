@@ -309,6 +309,27 @@ let managerCurrentPage = 1;
 let managerPageSizeSetting = localStorage.getItem('vocab_page_size') || '100';
 let managerSortColumn = 'german';
 let managerSortDirection = 'asc';
+let managerSearchQuery = '';
+
+function normalizeSearchText(str) {
+    if (!str) return '';
+    return str.toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\[\]]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function getManagerFilteredWords(words) {
+    const q = normalizeSearchText(managerSearchQuery);
+    if (!q) return words;
+    return words.filter(w => {
+        const de = normalizeSearchText(w.german);
+        const fo = normalizeSearchText(w.foreign);
+        const grp = normalizeSearchText(w.group);
+        return de.includes(q) || fo.includes(q) || grp.includes(q);
+    });
+}
 
 function getEffectivePageSize(totalWords) {
     if (managerPageSizeSetting === 'ALL') return Math.max(1, totalWords);
@@ -1848,17 +1869,15 @@ document.getElementById('wordForm').addEventListener('submit', async (e) => {
     updateDashboard();
 });
 
-// ==========================================
-// MANAGER TABELLE: PAGINIERUNG & SORTIERUNG
-// ==========================================
 function updatePaginationUI(totalPages) {
-    const topContainer = document.getElementById('paginationContainerTop');
+    const topControls = document.getElementById('paginationControlsTop');
     const bottomContainer = document.getElementById('paginationContainerBottom');
 
     if (totalPages > 1) {
-        topContainer.classList.remove('hidden');
-        bottomContainer.classList.remove('hidden');
-        const text = t('pagination_page_info', { current: managerCurrentPage, total: totalPages });
+        if (topControls) topControls.classList.remove('hidden');
+        if (bottomContainer) bottomContainer.classList.remove('hidden');
+
+        const text = `${managerCurrentPage} / ${totalPages}`;
         document.querySelectorAll('.page-info-text').forEach(el => el.textContent = text);
 
         const isFirst = (managerCurrentPage === 1);
@@ -1869,8 +1888,8 @@ function updatePaginationUI(totalPages) {
         document.querySelectorAll('.page-next-btn').forEach(b => b.disabled = isLast);
         document.querySelectorAll('.page-last-btn').forEach(b => b.disabled = isLast);
     } else {
-        topContainer.classList.add('hidden');
-        bottomContainer.classList.add('hidden');
+        if (topControls) topControls.classList.add('hidden');
+        if (bottomContainer) bottomContainer.classList.add('hidden');
     }
 }
 
@@ -1913,7 +1932,14 @@ async function renderManagerTable(preserveScroll = false) {
         return;
     }
 
-    let words = await getWordsByLanguage(currentLangId);
+    let allWords = await getWordsByLanguage(currentLangId);
+    if (allWords.length === 0) {
+        vocabTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">${t('empty_table_no_words')}</td></tr>`;
+        updatePaginationUI(0);
+        return;
+    }
+
+    let words = getManagerFilteredWords(allWords);
 
     words.sort((a, b) => {
         let valA = a[managerSortColumn] || '';
@@ -1946,7 +1972,7 @@ async function renderManagerTable(preserveScroll = false) {
 
     const totalWords = words.length;
     if (totalWords === 0) {
-        vocabTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">${t('empty_table_no_words')}</td></tr>`;
+        vocabTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Keine passenden Vokabeln gefunden.</td></tr>`;
         updatePaginationUI(0);
         return;
     }
@@ -2036,7 +2062,7 @@ document.querySelectorAll('.page-prev-btn').forEach(btn => {
 
 document.querySelectorAll('.page-next-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
-        const words = await getWordsByLanguage(currentLangId);
+        const words = getManagerFilteredWords(await getWordsByLanguage(currentLangId));
         const pageSize = getEffectivePageSize(words.length);
         const totalPages = Math.ceil(words.length / pageSize);
         if (managerCurrentPage < totalPages) {
@@ -2047,12 +2073,39 @@ document.querySelectorAll('.page-next-btn').forEach(btn => {
 });
 document.querySelectorAll('.page-last-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
-        const words = await getWordsByLanguage(currentLangId);
+        const words = getManagerFilteredWords(await getWordsByLanguage(currentLangId));
         const pageSize = getEffectivePageSize(words.length);
         managerCurrentPage = Math.ceil(words.length / pageSize);
         renderManagerTable(false);
     });
 });
+
+const managerSearchInput = document.getElementById('managerSearchInput');
+const clearManagerSearchBtn = document.getElementById('clearManagerSearchBtn');
+
+if (managerSearchInput) {
+    managerSearchInput.addEventListener('input', (e) => {
+        managerSearchQuery = e.target.value;
+        if (clearManagerSearchBtn) {
+            clearManagerSearchBtn.classList.toggle('hidden', managerSearchQuery.length === 0);
+        }
+        managerCurrentPage = 1;
+        renderManagerTable(false);
+    });
+}
+
+if (clearManagerSearchBtn) {
+    clearManagerSearchBtn.addEventListener('click', () => {
+        managerSearchQuery = '';
+        if (managerSearchInput) {
+            managerSearchInput.value = '';
+            managerSearchInput.focus();
+        }
+        clearManagerSearchBtn.classList.add('hidden');
+        managerCurrentPage = 1;
+        renderManagerTable(false);
+    });
+}
 
 const pageSizeSelect = document.getElementById('managerPageSizeSelect');
 if (pageSizeSelect) {

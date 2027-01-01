@@ -141,35 +141,38 @@
 
         <!-- TAB 2: VOKABEL MANAGER -->
         <div id="tab-manager" class="tab-content">
-            <div class="manager-header">
-                <h2 data-i18n="manager_title">Vokabel-Manager</h2>
-                <div class="manager-header-actions">
-                    <select id="managerPageSizeSelect" class="btn-secondary btn-small" title="Einträge pro Seite">
-                        <option value="25" data-i18n="page_size_25">25 pro Seite</option>
-                        <option value="50" data-i18n="page_size_50">50 pro Seite</option>
-                        <option value="100" data-i18n="page_size_100">100 pro Seite</option>
-                        <option value="200" data-i18n="page_size_200">200 pro Seite</option>
-                        <option value="ALL" data-i18n="page_size_all">Alle anzeigen</option>
-                    </select>
-                    <button id="importBtn" class="btn-secondary btn-small" data-i18n="btn_import">⬇️ Import</button>
+            <div class="manager-toolbar">
+                <div class="manager-search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="search" id="managerSearchInput" placeholder="Vokabeln oder Gruppe suchen..."
+                        autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                    <button type="button" id="clearManagerSearchBtn" class="btn-clear-search hidden"
+                        title="Suche leeren" aria-label="Suche leeren">✕</button>
+                </div>
+                <div class="manager-toolbar-actions">
+                    <button id="importBtn" class="btn-secondary btn-xs" data-i18n="btn_import">⬇️ Import</button>
                     <input type="file" id="fileImport" accept=".json" class="hidden">
-                    <button id="exportAllBtn" class="btn-secondary btn-small" data-i18n="btn_export">⬆️
-                        Exportieren</button>
-                    <button id="managerAddWordBtn" class="btn-primary" data-i18n="btn_new_word">+ Neues Wort</button>
+                    <button id="exportAllBtn" class="btn-secondary btn-xs" data-i18n="btn_export">⬆️ Exportieren</button>
+                    <button id="managerAddWordBtn" class="btn-primary btn-compact" data-i18n="btn_new_word">+ Neues Wort</button>
                 </div>
             </div>
 
-            <!-- PAGINIERUNG OBEN -->
-            <div id="paginationContainerTop" class="pagination-bar pagination-top hidden">
-                <button class="btn-secondary btn-small page-first-btn" data-i18n-title="pagination_first"
-                    title="«">«</button>
-                <button class="btn-secondary btn-small page-prev-btn" data-i18n-title="pagination_prev"
-                    title="‹">‹</button>
-                <span class="page-info page-info-text">Seite 1 von 1</span>
-                <button class="btn-secondary btn-small page-next-btn" data-i18n-title="pagination_next"
-                    title="›">›</button>
-                <button class="btn-secondary btn-small page-last-btn" data-i18n-title="pagination_last"
-                    title="»">»</button>
+            <!-- SEITENGRÖSSE & PAGINIERUNG OBEN (1 ZEILE) -->
+            <div id="paginationContainerTop" class="pagination-row-top">
+                <select id="managerPageSizeSelect" class="btn-secondary page-size-select" title="Einträge pro Seite">
+                    <option value="25" data-i18n="page_size_25">25 pro Seite</option>
+                    <option value="50" data-i18n="page_size_50">50 pro Seite</option>
+                    <option value="100" data-i18n="page_size_100">100 pro Seite</option>
+                    <option value="200" data-i18n="page_size_200">200 pro Seite</option>
+                    <option value="ALL" data-i18n="page_size_all">Alle anzeigen</option>
+                </select>
+                <div id="paginationControlsTop" class="pagination-controls hidden">
+                    <button class="btn-secondary btn-page page-first-btn" data-i18n-title="pagination_first" title="«">«</button>
+                    <button class="btn-secondary btn-page page-prev-btn" data-i18n-title="pagination_prev" title="‹">‹</button>
+                    <span class="page-info page-info-text">1 / 1</span>
+                    <button class="btn-secondary btn-page page-next-btn" data-i18n-title="pagination_next" title="›">›</button>
+                    <button class="btn-secondary btn-page page-last-btn" data-i18n-title="pagination_last" title="»">»</button>
+                </div>
             </div>
 
             <div class="table-container" id="vocabTableContainer">
