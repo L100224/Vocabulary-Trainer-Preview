@@ -436,7 +436,7 @@ function parseVocabField(rawStr, isSentence = false) {
             return res;
         }
     });
-    const display = displayParts.join('; ');
+    const display = displayParts.join(isSentence ? '; ' : ', ');
 
     let firstSpeechText = '';
     if (variants.length > 0) {
@@ -474,7 +474,7 @@ function formatVocabHTML(rawStr, isSentence = false) {
         }
         return res;
     });
-    return parts.join('; ');
+    return parts.join(isSentence ? '; ' : ', ');
 }
 
 // Zerlegt einen Satz für Kacheln (entfernt (), behält [] als 1 Kachel, säubert Satzzeichen an Kacheln)
@@ -2234,38 +2234,37 @@ document.getElementById('fileImport').addEventListener('change', (e) => {
                         await updateData('words', exact);
                         mergedCount++;
                     }
-                    continue;
-                }
-
-                const matchDe = existingWords.find(ex =>
-                    parsedDe.variants.some(v => parseVocabField(ex.german).variants.some(x => getVariantSignature(x) === getVariantSignature(v)))
-                );
-                const matchFo = existingWords.find(ex =>
-                    parsedFo.variants.some(v => parseVocabField(ex.foreign).variants.some(x => getVariantSignature(x) === getVariantSignature(v)))
-                );
-
-                if (matchDe) {
-                    matchDe.foreign = mergeUniqueVariants(matchDe.foreign, cleanFo);
-                    await updateData('words', matchDe);
-                    mergedCount++;
-                } else if (matchFo) {
-                    matchFo.german = mergeUniqueVariants(matchFo.german, cleanDe);
-                    await updateData('words', matchFo);
-                    mergedCount++;
                 } else {
-                    await addData('words', {
-                        langId: currentLangId,
-                        german: cleanDe,
-                        foreign: cleanFo,
-                        group: (w.group || '').trim(),
-                        type: itemType,
-                        level: (typeof w.level === 'number') ? w.level : 0,
-                        nextDue: (typeof w.nextDue === 'number') ? w.nextDue : 0,
-                        lastLearned: (typeof w.lastLearned === 'number') ? w.lastLearned : 0,
-                        firstLearned: (typeof w.firstLearned === 'number') ? w.firstLearned : 0
-                    });
-                    importedCount++;
-                    existingWords = await getWordsByLanguage(currentLangId);
+                    const matchDe = existingWords.find(ex =>
+                        parsedDe.variants.some(v => parseVocabField(ex.german).variants.some(x => getVariantSignature(x) === getVariantSignature(v)))
+                    );
+                    const matchFo = existingWords.find(ex =>
+                        parsedFo.variants.some(v => parseVocabField(ex.foreign).variants.some(x => getVariantSignature(x) === getVariantSignature(v)))
+                    );
+
+                    if (matchDe) {
+                        matchDe.foreign = mergeUniqueVariants(matchDe.foreign, cleanFo);
+                        await updateData('words', matchDe);
+                        mergedCount++;
+                    } else if (matchFo) {
+                        matchFo.german = mergeUniqueVariants(matchFo.german, cleanDe);
+                        await updateData('words', matchFo);
+                        mergedCount++;
+                    } else {
+                        await addData('words', {
+                            langId: currentLangId,
+                            german: cleanDe,
+                            foreign: cleanFo,
+                            group: (w.group || '').trim(),
+                            type: itemType,
+                            level: (typeof w.level === 'number') ? w.level : 0,
+                            nextDue: (typeof w.nextDue === 'number') ? w.nextDue : 0,
+                            lastLearned: (typeof w.lastLearned === 'number') ? w.lastLearned : 0,
+                            firstLearned: (typeof w.firstLearned === 'number') ? w.firstLearned : 0
+                        });
+                        importedCount++;
+                        existingWords = await getWordsByLanguage(currentLangId);
+                    }
                 }
 
                 if (i % 5 === 0 || i === validItems.length - 1) {
