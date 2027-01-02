@@ -1,4 +1,4 @@
-const APP_VERSION = 'v1.0.39';
+const APP_VERSION = 'v1.0.40';
 const DB_NAME = 'VocabTrainerDB_TEST';
 const DB_VERSION = 1;
 let db = null;
@@ -1142,13 +1142,13 @@ async function renderLanguagesSheet() {
             </div>
             <div class="lang-row-right">
                 <span class="lang-word-count">${words.length === 1 ? t('word_count_badge_single') : t('words_count_badge', { count: words.length })}</span>
-                <button class="btn-rename-lang ${isEditingLanguages ? '' : 'hidden'}" title="${t('btn_rename_lang_title')}" data-id="${l.id}">✏️</button>
-                <button class="btn-delete-lang ${isEditingLanguages ? '' : 'hidden'}" title="${t('btn_delete_lang_title')}" data-id="${l.id}">🗑️</button>
+                <button class="btn-rename-lang ${isEditingLanguages ? '' : 'hidden'}" title="${t('btn_rename_lang_title')}" data-id="${l.id}"><svg class="lucide-icon" aria-hidden="true"><use href="#icon-pencil"></use></svg></button>
+                <button class="btn-delete-lang ${isEditingLanguages ? '' : 'hidden'}" title="${t('btn_delete_lang_title')}" data-id="${l.id}"><svg class="lucide-icon" aria-hidden="true"><use href="#icon-trash-2"></use></svg></button>
             </div>
         `;
 
         row.addEventListener('click', async (e) => {
-            if (e.target.classList.contains('btn-delete-lang') || e.target.classList.contains('btn-rename-lang')) return;
+            if (e.target.closest('.btn-delete-lang, .btn-rename-lang')) return;
             if (isEditingLanguages) return;
 
             currentLangId = l.id;
@@ -1590,7 +1590,7 @@ async function updateDashboard() {
     }
 
     groups.forEach(g => {
-        cramSelect.innerHTML += `<option value="${g}">📁 ${g}</option>`;
+        cramSelect.innerHTML += `<option value="${g}">${g}</option>`;
     });
 
     document.getElementById('startCramBtn').disabled = (words.length === 0);
@@ -2013,7 +2013,7 @@ async function renderManagerTable(preserveScroll = false) {
             <td>${w.level}</td>
             <td>${formatNextDue(w.nextDue, w.level)}</td>
             <td style="text-align: center;">
-                <button class="btn-edit" onclick="editWord(${w.id})" title="${t('btn_edit_title')}">✏️</button>
+                <button class="btn-edit" onclick="editWord(${w.id})" title="${t('btn_edit_title')}"><svg class="lucide-icon" aria-hidden="true"><use href="#icon-pencil"></use></svg></button>
             </td>
         `;
         vocabTableBody.appendChild(tr);
@@ -4418,7 +4418,7 @@ function showSummaryScreen() {
                 </div>
                 <div style="display:flex; align-items:center;">
                     <span class="problem-error-tag">${t('summary_error_count', { count: maxErrors })}</span>
-                    <button type="button" class="btn-icon btn-small-audio" onclick="speak('${worstWord.foreign.replace(/'/g, "\\'")}')" title="${t('feedback_listen_title')}">🔊</button>
+                    <button type="button" class="btn-icon btn-small-audio" onclick="speak('${worstWord.foreign.replace(/'/g, "\\'")}')" title="${t('feedback_listen_title')}"><svg class="lucide-icon" aria-hidden="true"><use href="#icon-volume-2"></use></svg></button>
                 </div>
             </div>
         `;
@@ -4458,7 +4458,7 @@ function showSummaryScreen() {
             <div class="summary-word-right">
                 ${errHtml}
                 ${lvlHtml}
-                <button type="button" class="btn-icon btn-small-audio" onclick="speak('${r.foreign.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" title="${t('feedback_listen_title')}">🔊</button>
+                <button type="button" class="btn-icon btn-small-audio" onclick="speak('${r.foreign.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" title="${t('feedback_listen_title')}"><svg class="lucide-icon" aria-hidden="true"><use href="#icon-volume-2"></use></svg></button>
             </div>
         `;
         wordListEl.appendChild(row);

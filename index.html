@@ -27,6 +27,72 @@
 
 <body>
 
+    <!-- LOKALE LUCIDE-ICONS (OFFLINE SVG-SPRITE) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+        <symbol id="icon-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+                d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+        </symbol>
+        <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+            <path
+                d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        </symbol>
+        <symbol id="icon-library-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect width="8" height="18" x="3" y="3" rx="1" />
+            <path d="M7 3v18" />
+            <path
+                d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" />
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+        </symbol>
+        <symbol id="icon-volume-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+                d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+            <path d="M16 9a5 5 0 0 1 0 6" />
+            <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+        </symbol>
+        <symbol id="icon-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+                d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+            <path d="m15 5 4 4" />
+        </symbol>
+        <symbol id="icon-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            <line x1="10" x2="10" y1="11" y2="17" />
+            <line x1="14" x2="14" y1="11" y2="17" />
+        </symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+        </symbol>
+        <symbol id="icon-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" x2="12" y1="3" y2="15" />
+        </symbol>
+    </svg>
+
     <!-- HEADER: APP-TITEL LINKS, STREAK & FLAGGE RECHTS -->
     <header id="appHeader">
         <h1 data-i18n="app_title">Vokabel Trainer</h1>
@@ -34,7 +100,9 @@
             <!-- STREAK BADGE MIT SLIDE-WRAPPER & MOBILE-TOOLTIP -->
             <div id="streakBadge" class="streak-badge hidden" data-i18n-title="streak_badge_title"
                 title="Täglicher Lernstreak">
-                <span class="streak-icon">🔥</span>
+                <svg class="lucide-icon streak-icon" aria-hidden="true">
+                    <use href="#icon-flame"></use>
+                </svg>
                 <span class="streak-count-wrapper">
                     <span id="streakCount" class="streak-count">0</span>
                 </span>
@@ -143,7 +211,9 @@
         <div id="tab-manager" class="tab-content">
             <div class="manager-toolbar">
                 <div class="manager-search-box">
-                    <span class="search-icon">🔍</span>
+                    <svg class="lucide-icon search-icon" aria-hidden="true">
+                        <use href="#icon-search"></use>
+                    </svg>
                     <input type="search" id="managerSearchInput" data-i18n-placeholder="placeholder_manager_search"
                         placeholder="Vokabeln oder Gruppe suchen..." autocomplete="off" autocorrect="off"
                         autocapitalize="none" spellcheck="false">
@@ -152,10 +222,19 @@
                         title="Suche leeren" aria-label="Suche leeren">✕</button>
                 </div>
                 <div class="manager-toolbar-actions">
-                    <button id="importBtn" class="btn-secondary btn-xs" data-i18n="btn_import">⬇️ Import</button>
+                    <button id="importBtn" class="btn-secondary btn-xs btn-with-icon">
+                        <svg class="lucide-icon" aria-hidden="true">
+                            <use href="#icon-download"></use>
+                        </svg>
+                        <span data-i18n="btn_import">Import</span>
+                    </button>
                     <input type="file" id="fileImport" accept=".json" class="hidden">
-                    <button id="exportAllBtn" class="btn-secondary btn-xs" data-i18n="btn_export">⬆️
-                        Exportieren</button>
+                    <button id="exportAllBtn" class="btn-secondary btn-xs btn-with-icon">
+                        <svg class="lucide-icon" aria-hidden="true">
+                            <use href="#icon-upload"></use>
+                        </svg>
+                        <span data-i18n="btn_export">Exportieren</span>
+                    </button>
                     <button id="managerAddWordBtn" class="btn-primary btn-compact" data-i18n="btn_new_word">+ Neues
                         Wort</button>
                 </div>
@@ -317,8 +396,12 @@
                             Stufe 1) mit ihren aktuellen Stufen und Fälligkeiten.</span>
                     </div>
                     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <button type="button" id="exportProgressBtn" class="btn-secondary btn-small"
-                            data-i18n="btn_export_progress">⬆️ Fortschritt exportieren</button>
+                        <button type="button" id="exportProgressBtn" class="btn-secondary btn-small btn-with-icon">
+                            <svg class="lucide-icon" aria-hidden="true">
+                                <use href="#icon-upload"></use>
+                            </svg>
+                            <span data-i18n="btn_export_progress">Fortschritt exportieren</span>
+                        </button>
                     </div>
                 </div>
 
@@ -337,12 +420,24 @@
 
     <!-- BOTTOM NAVIGATION MIT 3 TABS -->
     <nav class="bottom-nav" id="bottomNav">
-        <button id="navHome" class="nav-item active"><span class="nav-icon">🏠</span><span
-                data-i18n="nav_home">Home</span></button>
-        <button id="navManager" class="nav-item"><span class="nav-icon">📚</span><span
-                data-i18n="nav_manager">Manager</span></button>
-        <button id="navSettings" class="nav-item"><span class="nav-icon">⚙️</span><span
-                data-i18n="nav_settings">Optionen</span></button>
+        <button id="navHome" class="nav-item active">
+            <svg class="lucide-icon nav-icon" aria-hidden="true">
+                <use href="#icon-home"></use>
+            </svg>
+            <span data-i18n="nav_home">Home</span>
+        </button>
+        <button id="navManager" class="nav-item">
+            <svg class="lucide-icon nav-icon" aria-hidden="true">
+                <use href="#icon-library-big"></use>
+            </svg>
+            <span data-i18n="nav_manager">Manager</span>
+        </button>
+        <button id="navSettings" class="nav-item">
+            <svg class="lucide-icon nav-icon" aria-hidden="true">
+                <use href="#icon-settings"></use>
+            </svg>
+            <span data-i18n="nav_settings">Optionen</span>
+        </button>
     </nav>
 
     <!-- LERN-SESSION SCREEN -->
@@ -366,7 +461,11 @@
                 <img id="questionFlag" class="question-flag-img hidden" alt="Sprachflagge">
                 <h2 id="questionWord" class="question-word">...</h2>
                 <button id="replayAudioBtn" class="btn-icon" data-i18n-title="feedback_replay_title"
-                    title="Nochmal anhören">🔊</button>
+                    title="Nochmal anhören">
+                    <svg class="lucide-icon" aria-hidden="true">
+                        <use href="#icon-volume-2"></use>
+                    </svg>
+                </button>
             </div>
 
             <!-- EINGABE-BEREICH -->
@@ -394,7 +493,7 @@
             <!-- TOGGLE BUTTON ZWISCHEN KACHELN UND TASTATUR -->
             <div id="toggleInputModeWrap" class="toggle-input-mode-wrap hidden">
                 <button type="button" id="toggleInputModeBtn" class="btn-toggle-input"
-                    data-i18n="btn_switch_to_keyboard">⌨️ Tastatur nutzen</button>
+                    data-i18n="btn_switch_to_keyboard">Tastatur nutzen</button>
             </div>
 
             <div id="hintOptionsContainer" class="hint-options-grid hidden"></div>
@@ -405,7 +504,11 @@
                     <p id="feedbackSolution"><span data-i18n="feedback_solution">Lösung:</span> <strong
                             id="correctAnswerText">...</strong></p>
                     <button id="feedbackAudioBtn" class="btn-icon btn-small-audio hidden"
-                        data-i18n-title="feedback_listen_title" title="Aussprache anhören">🔊</button>
+                        data-i18n-title="feedback_listen_title" title="Aussprache anhören">
+                        <svg class="lucide-icon" aria-hidden="true">
+                            <use href="#icon-volume-2"></use>
+                        </svg>
+                    </button>
                 </div>
                 <p id="feedbackStreakText" class="feedback-streak-hint"></p>
             </div>
@@ -415,7 +518,7 @@
         <div class="session-content hidden" id="matchingSessionArea">
             <div class="matching-wrapper">
                 <div class="matching-title-box">
-                    <h2 class="matching-title" id="matchingMainTitle" data-i18n="matching_title">Blitz-Runde ⚡</h2>
+                    <h2 class="matching-title" id="matchingMainTitle" data-i18n="matching_title">Blitz-Runde</h2>
                     <p class="matching-subtitle" id="matchingSubTitle" data-i18n="matching_subtitle">Verbinde die Paare
                     </p>
                 </div>
@@ -443,7 +546,7 @@
     <div id="summaryScreen" class="hidden">
         <div class="summary-content">
             <div class="summary-card">
-                <h2 id="summaryTitle" data-i18n="summary_title_smart">Lektion gemeistert! 🎉</h2>
+                <h2 id="summaryTitle" data-i18n="summary_title_smart">Lektion gemeistert!</h2>
 
                 <!-- GROSSE PROZENT-ANZEIGE & DAUER -->
                 <div class="summary-top-grid">
@@ -475,7 +578,7 @@
 
                 <!-- HINWEIS BEI GEZIELT ÜBEN (STATT STUFEN) -->
                 <div id="summaryCramNotice" class="summary-cram-notice hidden" data-i18n="summary_cram_notice">
-                    📚 Übungsmodus: Stufen und Fälligkeiten blieben unverändert.
+                    Übungsmodus: Stufen und Fälligkeiten blieben unverändert.
                 </div>
 
                 <!-- TOGGLE FÜR DETAILS -->
@@ -516,7 +619,7 @@
         <div id="languagesList" class="languages-list"></div>
         <div class="languages-modal-footer">
             <button type="button" id="openAddLangModalBtn" class="btn-primary" style="width: 100%;"
-                data-i18n="btn_add_language">➕ Neue Sprache hinzufügen</button>
+                data-i18n="btn_add_language">+ Neue Sprache hinzufügen</button>
         </div>
     </div>
 
@@ -552,7 +655,7 @@
             </div>
             <div class="modal-actions-spread">
                 <button type="button" id="deleteCurrentWordBtn" class="btn-danger btn-small hidden"
-                    data-i18n="btn_delete_word">🗑️ Wort löschen</button>
+                    data-i18n="btn_delete_word">Wort löschen</button>
                 <div class="modal-actions-right">
                     <button type="button" class="btn-text close-modal" data-i18n="btn_cancel">Abbrechen</button>
                     <button type="submit" class="btn-primary" data-i18n="btn_save">Speichern</button>
