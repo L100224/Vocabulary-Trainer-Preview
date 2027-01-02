@@ -612,6 +612,7 @@ function updateHeaderFlag() {
 let settingAutoSpeak = localStorage.getItem('vocab_auto_speak') !== 'false';
 let settingSoundEffects = localStorage.getItem('vocab_sound_fx') === 'false';
 let settingOfflineVoice = localStorage.getItem('vocab_offline_voice') === 'true';
+let settingNativeAutocomplete = localStorage.getItem('vocab_native_autocomplete') !== 'false';
 
 // const soundCorrect = new Audio('Correct.mp3');
 // const soundWrong = new Audio('Wrong.mp3');
@@ -1603,6 +1604,19 @@ const settingOfflineVoiceCheckbox = document.getElementById('settingOfflineVoice
 const settingUiLanguageSelect = document.getElementById('settingUiLanguageSelect');
 
 settingAutoSpeakCheckbox.checked = settingAutoSpeak;
+
+const settingNativeAutocompleteCheckbox = document.getElementById('settingNativeAutocomplete');
+if (settingNativeAutocompleteCheckbox) {
+    settingNativeAutocompleteCheckbox.checked = settingNativeAutocomplete;
+    settingNativeAutocompleteCheckbox.addEventListener('change', (e) => {
+        settingNativeAutocomplete = e.target.checked;
+        localStorage.setItem('vocab_native_autocomplete', settingNativeAutocomplete);
+        showToast(settingNativeAutocomplete
+            ? 'Wortvorschlag in eigener Sprache aktiviert.'
+            : 'Wortvorschlag in eigener Sprache deaktiviert.');
+    });
+}
+
 // settingSoundEffectsCheckbox.checked = settingSoundEffects;
 if (settingOfflineVoiceCheckbox) {
     settingOfflineVoiceCheckbox.checked = settingOfflineVoice;
@@ -2819,6 +2833,8 @@ function startTypingStage(stage) {
             errorsToGerman: 0,
             helpActiveToForeign: giveInitialHelp && askForeign,
             helpActiveToGerman: giveInitialHelp && !askForeign,
+            initialHelpToForeign: giveInitialHelp && askForeign,
+            initialHelpToGerman: giveInitialHelp && !askForeign,
             needsBlindCheck: false,
             consecutiveSuccess: 0,
             targetSuccess: 2,
@@ -3437,9 +3453,15 @@ function centerInputAndHints() {
 
     const containerRect = container.getBoundingClientRect();
     const inputRect = inputArea.getBoundingClientRect();
+    const autoContainer = document.getElementById('autocompleteSuggestionContainer');
 
     let groupTop = inputRect.top;
     let groupBottom = inputRect.bottom;
+
+    if (autoContainer && !autoContainer.classList.contains('hidden') && autoContainer.children.length > 0) {
+        const autoRect = autoContainer.getBoundingClientRect();
+        groupBottom = Math.max(groupBottom, autoRect.bottom);
+    }
 
     // Wenn Hilfekarten sichtbar sind, als gemeinsamen Block mit dem Input behandeln
     if (hintContainer && !hintContainer.classList.contains('hidden') && hintContainer.children.length > 0) {
@@ -3536,6 +3558,12 @@ async function nextWordInStage() {
     if (hintContainer) {
         hintContainer.classList.add('hidden');
         hintContainer.innerHTML = '';
+    }
+
+    const autoContainer = document.getElementById('autocompleteSuggestionContainer');
+    if (autoContainer) {
+        autoContainer.classList.add('hidden');
+        autoContainer.innerHTML = '';
     }
 
     if (stageQueue.length === 0) {
@@ -3774,6 +3802,92 @@ function renderAnswerMirror() {
     mirrorBoxEl.appendChild(afterSpan);
 }
 
+function updateNativeAutocompleteSuggestion() {
+    const container = document.getElementById('autocompleteSuggestionContainer');
+    const inputEl = document.getElementById('answerInput');
+    if (!container || !inputEl) return;
+
+    const hide = () => {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+    };
+
+    if (!settingNativeAutocomplete || !isSessionActive || !currentWordObj) return hide();
+    if (currentWordObj.askForeign || currentWordObj.type === 'sentence') return hide();
+    if (currentWordObj.helpActiveToGerman) return hide();
+    if (inputEl.readOnly || inputEl.disabled) return hide();
+
+    const rawInput = inputEl.value.trim();
+    if (!rawInput) return hide();
+
+    const MIN_TARGET_LEN = 8;
+    const MIN_TYPED_LEN = 4;
+
+    const parsed = parseVocabField(currentWordObj.german, false);
+    const uFullClean = cleanNormalizeKeepHyphen(rawInput);
+
+    let matchedDisplay = null;
+    let bestScore = Infinity;
+
+    for (const v of parsed.variants) {
+        const tWord = cleanNormalizeKeepHyphen(v.word);
+        if (tWord.length < MIN_TARGET_LEN) continue;
+
+        const tArt = v.article ? cleanNormalizeKeepHyphen(v.article) : '';
+        let wordInput = uFullClean;
+        if (tArt && wordInput.startsWith(tArt + ' ')) {
+            wordInput = wordInput.slice(tArt.length + 1).trim();
+        }
+
+        if (wordInput.length < MIN_TYPED_LEN) continue;
+        if (wordInput === tWord) continue; // Wort bereits vollständig korrekt eingetippt
+
+        let matched = false;
+        let score = 0;
+
+        if (tWord.startsWith(wordInput)) {
+            matched = true;
+            score = 0;
+        } else if (wordInput.length >= 5 && wordInput.length <= tWord.length + 1) {
+            const len = wordInput.length;
+            const candidates = [tWord.slice(0, len)];
+            if (len > 1) candidates.push(tWord.slice(0, len - 1));
+            if (len + 1 <= tWord.length) candidates.push(tWord.slice(0, len + 1));
+
+            const minDist = Math.min(...candidates.map(c => getLevenshteinDistance(wordInput, c)));
+            if (minDist <= 1) {
+                matched = true;
+                score = 1;
+            }
+        }
+
+        if (matched && score < bestScore) {
+            bestScore = score;
+            const artPrefix = v.article
+                ? ((v.article.endsWith("'") || v.article.endsWith("’")) ? v.article : `${v.article} `)
+                : '';
+            matchedDisplay = `${artPrefix}${v.word}`.trim();
+        }
+    }
+
+    if (!matchedDisplay) return hide();
+
+    container.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'autocomplete-suggestion-btn';
+    btn.textContent = matchedDisplay;
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+        inputEl.value = matchedDisplay;
+        hide();
+        focusAnswerInput(matchedDisplay.length);
+    });
+    container.appendChild(btn);
+    container.classList.remove('hidden');
+    requestAnimationFrame(centerInputAndHints);
+}
+
 if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
     let touchStartX = 0;
     let touchStartY = 0;
@@ -3824,6 +3938,7 @@ if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
     ['input', 'keyup', 'focus', 'blur', 'select'].forEach(evt => {
         mirrorInputEl.addEventListener(evt, renderAnswerMirror);
     });
+    mirrorInputEl.addEventListener('input', updateNativeAutocompleteSuggestion);
 
     document.addEventListener('selectionchange', () => {
         if (document.activeElement === mirrorInputEl) {
@@ -3884,6 +3999,11 @@ async function handleResult(matchResult) {
 
     const toggleWrap = document.getElementById('toggleInputModeWrap');
     if (toggleWrap) toggleWrap.classList.add('hidden');
+    const autoContainer = document.getElementById('autocompleteSuggestionContainer');
+    if (autoContainer) {
+        autoContainer.classList.add('hidden');
+        autoContainer.innerHTML = '';
+    }
 
     actionButtons.classList.add('hidden');
     nextButtonContainer.classList.remove('hidden');
@@ -3918,11 +4038,20 @@ async function handleResult(matchResult) {
             : currentWordObj.helpActiveToGerman;
 
         if (isCurrentlyUsingHelp) {
-            if (currentWordObj.askForeign) currentWordObj.helpActiveToForeign = false;
-            else currentWordObj.helpActiveToGerman = false;
+            const wasInitialIntro = currentWordObj.askForeign
+                ? currentWordObj.initialHelpToForeign
+                : currentWordObj.initialHelpToGerman;
+
+            if (currentWordObj.askForeign) {
+                currentWordObj.helpActiveToForeign = false;
+                currentWordObj.initialHelpToForeign = false;
+            } else {
+                currentWordObj.helpActiveToGerman = false;
+                currentWordObj.initialHelpToGerman = false;
+            }
 
             currentWordObj.needsBlindCheck = true;
-            feedbackStreakText.textContent = t('streak_hint_blind_check');
+            feedbackStreakText.textContent = wasInitialIntro ? ' ' : t('streak_hint_blind_check');
 
             const insertIdx = Math.min(stageQueue.length, 2);
             stageQueue.splice(insertIdx, 0, {
@@ -4028,11 +4157,8 @@ async function handleResult(matchResult) {
         const rec = sessionWordRecords.get(currentWordObj.id);
         if (rec) rec.errors = currentWordObj.sessionErrors;
 
-        if (currentWordObj.askForeign) {
-            currentWordObj.errorsToForeign++;
-        } else {
-            currentWordObj.errorsToGerman++;
-        }
+        if (currentWordObj.askForeign) currentWordObj.initialHelpToForeign = false;
+        else currentWordObj.initialHelpToGerman = false;
 
         const dirErrors = currentWordObj.askForeign
             ? currentWordObj.errorsToForeign

@@ -276,6 +276,17 @@
 
                 <div class="setting-item">
                     <div class="setting-info">
+                        <span class="setting-title">Wortvorschlag in eigener Sprache</span>
+                        <span class="setting-desc">Zeigt bei langen Wörtern in deiner Sprache nach den ersten passenden Buchstaben einen Button zum Vervollständigen an.</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="settingNativeAutocomplete" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
                         <span class="setting-title" data-i18n="setting_offline_voice">Lokale Sprachpakete offline
                             nutzen</span>
                         <span class="setting-desc" data-i18n="setting_offline_voice_desc">Ermöglicht Sprachausgabe ohne
@@ -386,6 +397,7 @@
             <div id="toggleInputModeWrap" class="toggle-input-mode-wrap hidden">
                 <button type="button" id="toggleInputModeBtn" class="btn-toggle-input">⌨️ Tastatur nutzen</button>
             </div>
+            <div id="autocompleteSuggestionContainer" class="autocomplete-suggestion-wrap hidden"></div>
 
             <div id="hintOptionsContainer" class="hint-options-grid hidden"></div>
 
