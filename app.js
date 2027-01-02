@@ -1,4 +1,4 @@
-const APP_VERSION = 'v1.0.41';
+const APP_VERSION = 'v1.0.42';
 const DB_NAME = 'VocabTrainerDB_TEST';
 const DB_VERSION = 1;
 let db = null;
@@ -3855,21 +3855,18 @@ function renderAnswerMirror() {
 
     if (activeTypoDiff && isDisabled) {
         activeTypoDiff.forEach(op => {
+            const span = document.createElement('span');
             if (op.type === 'same') {
-                const span = document.createElement('span');
                 span.textContent = op.ch;
-                mirrorBoxEl.appendChild(span);
             } else if (op.type === 'sub' || op.type === 'ins') {
-                const span = document.createElement('span');
                 span.className = 'typo-char';
-                span.textContent = op.ch;
-                mirrorBoxEl.appendChild(span);
+                // Geschütztes Leerzeichen, damit der Font-Unterstrich beim Leerzeichen sichtbar bleibt
+                span.textContent = op.ch === ' ' ? '\u00A0' : op.ch;
             } else if (op.type === 'del') {
-                const gap = document.createElement('span');
-                gap.className = 'typo-missing';
-                gap.setAttribute('aria-hidden', 'true');
-                mirrorBoxEl.appendChild(gap);
+                span.className = 'typo-missing';
+                span.textContent = op.ch === ' ' ? '\u00A0' : op.ch;
             }
+            mirrorBoxEl.appendChild(span);
         });
         return;
     }
