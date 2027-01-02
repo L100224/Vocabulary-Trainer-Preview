@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocab-trainer-v1.0.40';
+const CACHE_NAME = 'vocab-trainer-v1.0.41';
 
 const ASSETS_TO_CACHE = [
   './',

@@ -1005,6 +1005,32 @@ input:checked + .slider:before {
     opacity: 0.85;
 }
 
+.mirror-wrap.has-typo .answer-mirror {
+    background-color: #FFFBEB;
+    border-color: #F59E0B;
+    opacity: 1;
+}
+
+.typo-char {
+    background-color: #FDE68A;
+    color: #92400E;
+    border-bottom: 2px solid #D97706;
+    border-radius: 3px;
+    padding: 0 1px;
+    font-weight: 700;
+}
+
+.typo-missing {
+    display: inline-block;
+    width: 0.45em;
+    height: 1.05em;
+    vertical-align: middle;
+    margin: 0 1px;
+    background-color: rgba(245, 158, 11, 0.25);
+    border-bottom: 2.5px solid #D97706;
+    border-radius: 2px;
+}
+
 /* Platzhalter absolut zentriert -> dadurch steht der Cursor im leeren Feld genau mittig! */
 .mirror-placeholder {
     position: absolute;

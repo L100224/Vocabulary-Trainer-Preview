@@ -1,4 +1,4 @@
-const APP_VERSION = 'v1.0.40';
+const APP_VERSION = 'v1.0.41';
 const DB_NAME = 'VocabTrainerDB_TEST';
 const DB_VERSION = 1;
 let db = null;
@@ -615,6 +615,7 @@ let settingOfflineVoice = localStorage.getItem('vocab_offline_voice') === 'true'
 let settingNativeAutocomplete = localStorage.getItem('vocab_native_autocomplete') !== 'false';
 let activeGhostCompletion = null;
 let activeGhostSuffix = '';
+let activeTypoDiff = null;
 
 // const soundCorrect = new Audio('Correct.mp3');
 // const soundWrong = new Audio('Wrong.mp3');
@@ -3747,6 +3748,98 @@ function getMirrorTapCharIndex(mirrorBox, clientX, clientY, totalLen) {
     return clientX < (rect.left + rect.width / 2) ? 0 : totalLen;
 }
 
+function normalizeTypoChar(ch) {
+    return ch.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/['’´`-]/g, ' ');
+}
+
+function stripOuterPunctuation(str) {
+    return str.replace(/^[.,\/#!$%\^&\*;:{}=\[\]_~()?]+|[.,\/#!$%\^&\*;:{}=\[\]_~()?]+$/g, '').trim();
+}
+
+function computeTypoDiff(userInput, targetString, isSentence = false) {
+    const cleanUser = stripOuterPunctuation(
+        (userInput || '').replace(/\(.*?\)/g, '').replace(/[\[\]]/g, '').trim()
+    );
+    if (!cleanUser) return null;
+
+    const parsed = parseVocabField(targetString, isSentence);
+    const candidates = [];
+
+    parsed.variants.forEach(v => {
+        const wordOnly = stripOuterPunctuation(v.word.replace(/[\[\]]/g, '').trim());
+        if (wordOnly) candidates.push(wordOnly);
+
+        if (!isSentence && v.article) {
+            const art = (v.article.endsWith("'") || v.article.endsWith("’")) ? v.article : `${v.article} `;
+            const fullForm = stripOuterPunctuation(`${art}${v.word}`.trim());
+            if (fullForm && fullForm !== wordOnly) candidates.push(fullForm);
+        }
+    });
+
+    if (candidates.length === 0) return null;
+
+    // Ähnlichste Zielvariante auswählen (z. B. mit oder ohne Artikel)
+    const uNormForPick = cleanNormalizeKeepHyphen(cleanUser).replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    let bestTarget = candidates[0];
+    let bestDist = Infinity;
+
+    for (const cand of candidates) {
+        const tNorm = cleanNormalizeKeepHyphen(cand).replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+        const d = getLevenshteinDistance(uNormForPick, tNorm);
+        if (d < bestDist) {
+            bestDist = d;
+            bestTarget = cand;
+        }
+    }
+
+    const uChars = Array.from(cleanUser.normalize('NFC'));
+    const tChars = Array.from(bestTarget.normalize('NFC'));
+    const m = uChars.length;
+    const n = tChars.length;
+
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            const cost = normalizeTypoChar(uChars[i - 1]) === normalizeTypoChar(tChars[j - 1]) ? 0 : 1;
+            dp[i][j] = Math.min(
+                dp[i - 1][j - 1] + cost,
+                dp[i - 1][j] + 1,
+                dp[i][j - 1] + 1
+            );
+        }
+    }
+
+    const ops = [];
+    let i = m;
+    let j = n;
+    while (i > 0 || j > 0) {
+        if (i > 0 && j > 0) {
+            const cost = normalizeTypoChar(uChars[i - 1]) === normalizeTypoChar(tChars[j - 1]) ? 0 : 1;
+            if (dp[i][j] === dp[i - 1][j - 1] + cost) {
+                ops.push({ type: cost === 0 ? 'same' : 'sub', ch: uChars[i - 1] });
+                i--;
+                j--;
+                continue;
+            }
+        }
+        if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+            ops.push({ type: 'ins', ch: uChars[i - 1] });
+            i--;
+        } else {
+            ops.push({ type: 'del', ch: tChars[j - 1] });
+            j--;
+        }
+    }
+
+    ops.reverse();
+    return ops.some(o => o.type !== 'same') ? ops : null;
+}
+
 function renderAnswerMirror() {
     if (!mirrorWrapEl || !mirrorBoxEl || !mirrorInputEl) return;
 
@@ -3756,8 +3849,30 @@ function renderAnswerMirror() {
 
     mirrorWrapEl.classList.toggle('focused', isFocused);
     mirrorWrapEl.classList.toggle('disabled', isDisabled);
+    mirrorWrapEl.classList.toggle('has-typo', Boolean(activeTypoDiff && isDisabled));
 
     mirrorBoxEl.innerHTML = '';
+
+    if (activeTypoDiff && isDisabled) {
+        activeTypoDiff.forEach(op => {
+            if (op.type === 'same') {
+                const span = document.createElement('span');
+                span.textContent = op.ch;
+                mirrorBoxEl.appendChild(span);
+            } else if (op.type === 'sub' || op.type === 'ins') {
+                const span = document.createElement('span');
+                span.className = 'typo-char';
+                span.textContent = op.ch;
+                mirrorBoxEl.appendChild(span);
+            } else if (op.type === 'del') {
+                const gap = document.createElement('span');
+                gap.className = 'typo-missing';
+                gap.setAttribute('aria-hidden', 'true');
+                mirrorBoxEl.appendChild(gap);
+            }
+        });
+        return;
+    }
 
     if (val.length === 0) {
         const caretSpan = document.createElement('span');
@@ -3989,6 +4104,16 @@ async function handleResult(matchResult) {
     if (!isSessionActive || !currentWordObj) return;
     stopAudio();
 
+    const isSent = (currentWordObj.type === 'sentence');
+    const solutionString = currentWordObj.askForeign ? currentWordObj.foreign : currentWordObj.german;
+    const isTilesMode = isSent && currentSentenceInputMode === 'tiles';
+
+    activeGhostCompletion = null;
+    activeGhostSuffix = '';
+    activeTypoDiff = (matchResult === 'TYPO' && !isTilesMode)
+        ? computeTypoDiff(document.getElementById('answerInput').value, solutionString, isSent)
+        : null;
+
     const answerInputEl = document.getElementById('answerInput');
     answerInputEl.readOnly = true;
     answerInputEl.blur();
@@ -3996,8 +4121,6 @@ async function handleResult(matchResult) {
 
     const toggleWrap = document.getElementById('toggleInputModeWrap');
     if (toggleWrap) toggleWrap.classList.add('hidden');
-    activeGhostCompletion = null;
-    activeGhostSuffix = '';
 
     actionButtons.classList.add('hidden');
     nextButtonContainer.classList.remove('hidden');
@@ -4009,14 +4132,14 @@ async function handleResult(matchResult) {
         fBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
-    const isSent = (currentWordObj.type === 'sentence');
-    const solutionString = currentWordObj.askForeign ? currentWordObj.foreign : currentWordObj.german;
     document.getElementById('correctAnswerText').textContent = parseVocabField(solutionString, isSent).display;
 
-    replayAudioBtn.classList.remove('hidden');
+    // Lautsprecher immer nur neben dem fremdsprachigen Wort anzeigen
     if (currentWordObj.askForeign) {
+        replayAudioBtn.classList.add('hidden');
         feedbackAudioBtn.classList.remove('hidden');
     } else {
+        replayAudioBtn.classList.remove('hidden');
         feedbackAudioBtn.classList.add('hidden');
     }
 
@@ -4464,6 +4587,10 @@ function showSummaryScreen() {
         wordListEl.appendChild(row);
     });
 
+    const summaryContentEl = document.querySelector('#summaryScreen .summary-content');
+    if (summaryContentEl) summaryContentEl.scrollTop = 0;
+    if (wordListEl) wordListEl.scrollTop = 0;
+
     updateDashboard();
     setTimeout(() => document.getElementById('finishSessionBtn').focus(), 100);
 }
@@ -4532,6 +4659,10 @@ document.getElementById('toggleSummaryDetailsBtn').addEventListener('click', () 
     if (isHidden) {
         details.classList.remove('hidden');
         btn.textContent = t('summary_hide_details');
+        requestAnimationFrame(() => {
+            const listEl = document.getElementById('summaryWordList');
+            if (listEl) listEl.scrollTop = 0;
+        });
     } else {
         details.classList.add('hidden');
         btn.textContent = t('summary_show_details');
