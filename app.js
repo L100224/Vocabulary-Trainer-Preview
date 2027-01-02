@@ -1,4 +1,4 @@
-const APP_VERSION = 'v1.0.38';
+const APP_VERSION = 'v1.0.39';
 const DB_NAME = 'VocabTrainerDB_TEST';
 const DB_VERSION = 1;
 let db = null;
@@ -387,8 +387,7 @@ function parseVocabField(rawStr, isSentence = false) {
 
     const cleaned = cleanInputSyntax(rawStr);
 
-    const hasSemicolon = cleaned.includes(';');
-    const separator = isSentence ? ';' : (hasSemicolon ? ';' : ',');
+    const separator = ';';
 
     const parts = [];
     let current = '';
@@ -1615,8 +1614,8 @@ if (settingNativeAutocompleteCheckbox) {
         settingNativeAutocomplete = e.target.checked;
         localStorage.setItem('vocab_native_autocomplete', settingNativeAutocomplete);
         showToast(settingNativeAutocomplete
-            ? 'Wortvorschlag in eigener Sprache aktiviert.'
-            : 'Wortvorschlag in eigener Sprache deaktiviert.');
+            ? t('toast_native_autocomplete_on')
+            : t('toast_native_autocomplete_off'));
     });
 }
 
@@ -1989,7 +1988,7 @@ async function renderManagerTable(preserveScroll = false) {
 
     const totalWords = words.length;
     if (totalWords === 0) {
-        vocabTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Keine passenden Vokabeln gefunden.</td></tr>`;
+        vocabTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">${t('empty_table_no_matches')}</td></tr>`;
         updatePaginationUI(0);
         return;
     }
@@ -2276,7 +2275,7 @@ document.getElementById('fileImport').addEventListener('change', (e) => {
             document.getElementById('modalOverlay').classList.remove('hidden');
             progressModal.classList.remove('hidden');
             progressBar.style.width = '0%';
-            progressText.textContent = `0 von ${validItems.length} (0%)`;
+            progressText.textContent = t('import_progress_text', { current: 0, total: validItems.length, pct: 0 });
 
             let existingWords = await getWordsByLanguage(currentLangId);
             let importedCount = 0;
@@ -2286,7 +2285,7 @@ document.getElementById('fileImport').addEventListener('change', (e) => {
                 if (isImportCancelled) break;
 
                 const w = validItems[i];
-                const itemIsSent = w.type ? (w.type === 'sentence') : (isSentenceCandidate(w.german) || isSentenceCandidate(w.foreign));
+                const itemIsSent = (w.type === 'sentence');
                 const itemType = itemIsSent ? 'sentence' : 'word';
 
                 const cleanDe = cleanInputSyntax(w.german);
@@ -2323,11 +2322,13 @@ document.getElementById('fileImport').addEventListener('change', (e) => {
                     });
 
                     if (matchDe) {
-                        matchDe.foreign = mergeUniqueVariants(matchDe.foreign, cleanFo);
+                        const mergeTargetSent = (matchDe.type === 'sentence');
+                        matchDe.foreign = mergeUniqueVariants(matchDe.foreign, cleanFo, mergeTargetSent);
                         await updateData('words', matchDe);
                         mergedCount++;
                     } else if (matchFo) {
-                        matchFo.german = mergeUniqueVariants(matchFo.german, cleanDe);
+                        const mergeTargetSent = (matchFo.type === 'sentence');
+                        matchFo.german = mergeUniqueVariants(matchFo.german, cleanDe, mergeTargetSent);
                         await updateData('words', matchFo);
                         mergedCount++;
                     } else {
@@ -3518,7 +3519,7 @@ function focusAnswerInput(cursorIndex = null) {
     const pos = cursorIndex !== null ? cursorIndex : inputEl.value.length;
     try {
         inputEl.setSelectionRange(pos, pos);
-    } catch (err) {}
+    } catch (err) { }
 
     renderAnswerMirror();
     syncSessionViewport();
@@ -3776,7 +3777,7 @@ function renderAnswerMirror() {
     try {
         if (typeof mirrorInputEl.selectionStart === 'number') start = mirrorInputEl.selectionStart;
         if (typeof mirrorInputEl.selectionEnd === 'number') end = mirrorInputEl.selectionEnd;
-    } catch (e) {}
+    } catch (e) { }
 
     const beforeSpan = document.createElement('span');
     beforeSpan.className = 'mirror-before';
@@ -3855,7 +3856,7 @@ function updateNativeAutocompleteSuggestion() {
                     break;
                 }
             }
-        // Fall 2: User tippt direkt das Nomen (z. B. "kran...")
+            // Fall 2: User tippt direkt das Nomen (z. B. "kran...")
         } else {
             if (tNoun.startsWith(uClean) && uClean.length >= MIN_TYPED_LEN) {
                 if (uClean.length < tNoun.length) {
@@ -3909,7 +3910,7 @@ if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
 
         e.preventDefault();
         const idx = getMirrorTapCharIndex(mirrorBoxEl, t.clientX, t.clientY, mirrorInputEl.value.length);
-        try { mirrorInputEl.setSelectionRange(idx, idx); } catch (err) {}
+        try { mirrorInputEl.setSelectionRange(idx, idx); } catch (err) { }
         renderAnswerMirror();
         requestAnimationFrame(centerInputAndHints);
     });
@@ -4140,7 +4141,6 @@ async function handleResult(matchResult) {
 
         // --- 3. FALL: FALSCH ---
     } else {
-        // playAudioEffect(soundWrong);
         fBox.classList.add('wrong');
         document.getElementById('feedbackTitle').textContent = t('feedback_wrong');
         statsErrors++;
@@ -4150,8 +4150,13 @@ async function handleResult(matchResult) {
         const rec = sessionWordRecords.get(currentWordObj.id);
         if (rec) rec.errors = currentWordObj.sessionErrors;
 
-        if (currentWordObj.askForeign) currentWordObj.initialHelpToForeign = false;
-        else currentWordObj.initialHelpToGerman = false;
+        if (currentWordObj.askForeign) {
+            currentWordObj.errorsToForeign = (currentWordObj.errorsToForeign || 0) + 1;
+            currentWordObj.initialHelpToForeign = false;
+        } else {
+            currentWordObj.errorsToGerman = (currentWordObj.errorsToGerman || 0) + 1;
+            currentWordObj.initialHelpToGerman = false;
+        }
 
         const dirErrors = currentWordObj.askForeign
             ? currentWordObj.errorsToForeign
@@ -4799,20 +4804,20 @@ async function handleCheckForUpdate() {
     const btn = document.getElementById('checkForUpdateBtn');
     if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Prüfe...';
+        btn.textContent = t('update_checking');
     }
 
     if (!('serviceWorker' in navigator)) {
-        showToast('Service Worker wird in diesem Browser nicht unterstützt.');
-        if (btn) { btn.disabled = false; btn.textContent = 'Nach Updates suchen'; }
+        showToast(t('toast_sw_not_supported'));
+        if (btn) { btn.disabled = false; btn.textContent = t('btn_check_update'); }
         return;
     }
 
     try {
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg) {
-            showToast('Kein aktiver Service Worker registriert.');
-            if (btn) { btn.disabled = false; btn.textContent = 'Nach Updates suchen'; }
+            showToast(t('toast_sw_not_registered'));
+            if (btn) { btn.disabled = false; btn.textContent = t('btn_check_update'); }
             return;
         }
 
@@ -4821,7 +4826,7 @@ async function handleCheckForUpdate() {
 
         // 1. Fall: Neuer Worker wartet bereits
         if (reg.waiting) {
-            showToast('Neues Update gefunden! App wird aktualisiert...');
+            showToast(t('toast_update_found'));
             reg.waiting.postMessage({ action: 'skipWaiting' });
             setTimeout(() => window.location.reload(), 600);
             return;
@@ -4829,10 +4834,10 @@ async function handleCheckForUpdate() {
 
         // 2. Fall: Neuer Worker wird gerade installiert
         if (reg.installing) {
-            showToast('Update wird heruntergeladen...');
+            showToast(t('toast_update_downloading'));
             reg.installing.addEventListener('statechange', (e) => {
                 if (e.target.state === 'installed') {
-                    showToast('Neues Update installiert! App wird aktualisiert...');
+                    showToast(t('toast_update_installed'));
                     if (reg.waiting) reg.waiting.postMessage({ action: 'skipWaiting' });
                     setTimeout(() => window.location.reload(), 600);
                 }
@@ -4841,20 +4846,19 @@ async function handleCheckForUpdate() {
         }
 
         // 3. Fall: Keine Änderung gefunden
-        showToast(`App ist auf dem neuesten Stand (${APP_VERSION}).`);
+        showToast(t('toast_update_up_to_date', { version: APP_VERSION }));
     } catch (err) {
-        showToast('Fehler bei der Update-Prüfung.');
+        showToast(t('toast_update_error'));
     } finally {
         if (btn) {
             setTimeout(() => {
                 btn.disabled = false;
-                btn.textContent = 'Nach Updates suchen';
+                btn.textContent = t('btn_check_update');
             }, 1000);
         }
     }
 }
 
-// Wenn ein neuer Service Worker übernimmt, Seite automatisch frisch neu laden
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
         window.location.reload();

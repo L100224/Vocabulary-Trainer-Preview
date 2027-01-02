@@ -1,5 +1,6 @@
 // ==========================================
-// Sprachen: Deutsch (de), Englisch (en), Spanisch (es), Französisch (fr), Italienisch (it)
+// UI-Sprachen: Deutsch (de), Englisch (en)
+// Globaler Fallback für alle anderen Sprachen: Englisch (en)
 // ==========================================
 
 const PRESET_LANGUAGES = [
@@ -10,6 +11,8 @@ const PRESET_LANGUAGES = [
     { code: 'it-IT', key: 'lang_it_IT' },
     { code: 'de-DE', key: 'lang_de_DE' }
 ];
+
+const FALLBACK_LANG = 'en';
 
 const TRANSLATIONS = {
     de: {
@@ -53,8 +56,10 @@ const TRANSLATIONS = {
         // Lektion starten & Gezielt üben
         start_lesson_title: "Wortschatz lernen",
         btn_start_lesson: "Vokabeln lernen (10 Wörter)",
+        title_smart_lesson_source: "Quelle für neue Wörter",
         start_sentence_lesson_title: "Satzbau trainieren",
         btn_start_sentence_lesson: "Sätze lernen (5 Sätze)",
+        title_smart_sentence_source: "Quelle für neue Sätze",
         smart_sentence_hint_due_many: "{count} fällige Sätze warten heute auf Wiederholung.",
         smart_sentence_hint_due_fill: "{count} Sätze fällig. Neue Sätze werden aufgefüllt aus:",
         smart_sentence_hint_all_done_new: "Alles wiederholt! Lerne neue Sätze aus:",
@@ -66,15 +71,15 @@ const TRANSLATIONS = {
         cram_filter_words: "Nur Wörter",
         cram_filter_sentences: "Nur Sätze",
         cram_size_5: "5 Einträge",
+        cram_size_10: "10 Einträge",
+        cram_size_20: "20 Einträge",
         cram_size_50: "50 Einträge",
+        cram_size_all: "Alle Einträge",
         btn_switch_to_keyboard: "⌨️ Tastatur nutzen",
         btn_switch_to_tiles: "🧩 Kacheln nutzen",
         cram_title: "Gezielt üben",
         cram_subtitle: "Übungsmodus: Verändert keine Stufen oder Fälligkeiten.",
         btn_start_cram: "Auswahl üben",
-        cram_size_10: "10 Wörter",
-        cram_size_20: "20 Wörter",
-        cram_size_all: "Alle Wörter",
         select_source_all: "🎲 Alle Gruppen ({count} neu)",
         select_source_none: "📁 Ohne Gruppe ({count} neu)",
         select_source_group: "📁 {group} ({count} neu)",
@@ -89,6 +94,9 @@ const TRANSLATIONS = {
 
         // Manager Tab & Paginierung
         manager_title: "Vokabel-Manager",
+        placeholder_manager_search: "Vokabeln oder Gruppe suchen...",
+        btn_clear_search_title: "Suche leeren",
+        title_page_size_select: "Einträge pro Seite",
         page_size_25: "25 pro Seite",
         page_size_50: "50 pro Seite",
         page_size_100: "100 pro Seite",
@@ -114,6 +122,7 @@ const TRANSLATIONS = {
         bulk_delete: "Löschen",
         empty_table_no_lang: "Bitte erst eine Sprache anlegen.",
         empty_table_no_words: "Keine Vokabeln vorhanden.",
+        empty_table_no_matches: "Keine passenden Vokabeln gefunden.",
 
         // Settings Tab
         settings_title: "Einstellungen",
@@ -121,6 +130,8 @@ const TRANSLATIONS = {
         setting_ui_lang_desc: "Wähle die Sprache der Benutzeroberfläche.",
         setting_auto_speak: "Aussprache automatisch vorlesen",
         setting_auto_speak_desc: "Spielt fremdsprachige Wörter automatisch ab, sobald sie erscheinen.",
+        setting_native_autocomplete: "Wortvorschlag in eigener Sprache",
+        setting_native_autocomplete_desc: "Vervollständigt lange Wörter in deiner Sprache automatisch im Eingabefeld nach den ersten passenden Buchstaben.",
         setting_offline_voice: "Lokale Sprachpakete offline nutzen",
         setting_offline_voice_desc: "Ermöglicht Sprachausgabe ohne Internet, sofern das Sprachpaket installiert ist.",
         setting_sound_fx: "Soundeffekte aktivieren",
@@ -128,12 +139,16 @@ const TRANSLATIONS = {
         setting_backup_title: "Lernfortschritt & Backup",
         setting_backup_desc: "Exportiert nur gelernte Wörter (ab Stufe 1) mit ihren aktuellen Stufen und Fälligkeiten.",
         btn_export_progress: "⬆️ Fortschritt exportieren",
+        setting_app_version: "App-Version",
+        btn_check_update: "Nach Updates suchen",
+        update_checking: "Prüfe...",
 
         // Session Screen (Lektionen)
         translate_to_target: "Übersetze auf {target}:",
         translate_to_native: "Übersetze auf Deutsch:",
         badge_new_word: "NEU",
         placeholder_answer: "Antwort eingeben...",
+        sentence_slot_placeholder: "Kacheln antippen oder hierher ziehen",
         btn_check: "Prüfen",
         btn_next: "Weiter",
         feedback_correct: "Richtig!",
@@ -192,9 +207,6 @@ const TRANSLATIONS = {
         lbl_word_group: "Gruppe (Optional)",
         lbl_word_is_sentence: "Satz",
         badge_sentence_type: "Satz",
-        placeholder_native_word: "z.B. [die] Bank (Finanzen), [das] Geldhaus",
-        placeholder_foreign_word: "z.B. [la] banque, [le] banc",
-        placeholder_group: "z.B. Lektion 1",
         btn_delete_word: "🗑️ Wort löschen",
         alert_word_exists: "⚠️ Dieser Eintrag existiert bereits:<br><strong>{nativeLang}:</strong> {native}<br><strong>{foreignLang}:</strong> {foreign}",
         alert_word_merge_native: "ℹ️ Für <strong>{native}</strong> existiert bereits: <em>{foreign}</em>.<br>Als alternative Bedeutung hinzufügen?",
@@ -226,6 +238,8 @@ const TRANSLATIONS = {
         // Toasts
         toast_auto_speak_on: "Automatische Aussprache aktiviert",
         toast_auto_speak_off: "Automatische Aussprache deaktiviert",
+        toast_native_autocomplete_on: "Wortvorschlag in eigener Sprache aktiviert.",
+        toast_native_autocomplete_off: "Wortvorschlag in eigener Sprache deaktiviert.",
         toast_sound_on: "Soundeffekte aktiviert",
         toast_sound_off: "Soundeffekte deaktiviert",
         toast_offline_voice_on: "Offline-Sprachausgabe aktiviert",
@@ -245,6 +259,13 @@ const TRANSLATIONS = {
         toast_import_cancelled: "Import abgebrochen ({imported} hinzugefügt, {merged} ergänzt).",
         toast_words_bulk_deleted: "{count} Wörter gelöscht.",
         toast_back_to_exit: "Nochmal drücken zum Beenden",
+        toast_sw_not_supported: "Service Worker wird in diesem Browser nicht unterstützt.",
+        toast_sw_not_registered: "Kein aktiver Service Worker registriert.",
+        toast_update_found: "Neues Update gefunden! App wird aktualisiert...",
+        toast_update_downloading: "Update wird heruntergeladen...",
+        toast_update_installed: "Neues Update installiert! App wird aktualisiert...",
+        toast_update_up_to_date: "App ist auf dem neuesten Stand ({version}).",
+        toast_update_error: "Fehler bei der Update-Prüfung.",
 
         // Dialoge & Alerts
         confirm_no_lang_title: "Keine Sprache vorhanden",
@@ -299,6 +320,7 @@ const TRANSLATIONS = {
     },
 
     en: {
+        // Native & foreign language names
         native_lang_name: "English",
         lang_en_US: "English (US)",
         lang_en_GB: "English (UK)",
@@ -308,6 +330,7 @@ const TRANSLATIONS = {
         lang_de_DE: "German",
         default_foreign_lang: "Foreign language",
 
+        // App Header & Tabs
         app_title: "Vocabulary Trainer",
         nav_home: "Home",
         nav_manager: "Manager",
@@ -316,6 +339,7 @@ const TRANSLATIONS = {
         header_add_lang: "Add language",
         streak_badge_title: "Daily learning streak",
 
+        // Dashboard (Home)
         stats_overview: "Learning Overview",
         stats_total_words: "{count} words total",
         stats_total_word_single: "1 word total",
@@ -333,14 +357,33 @@ const TRANSLATIONS = {
         lbl_lvl_4_7: "4–7",
         lbl_lvl_8_plus: "8+",
 
-        start_lesson_title: "Start Lesson",
-        btn_start_lesson: "Learn (10 words)",
+        // Start Lesson & Targeted Practice
+        start_lesson_title: "Learn Vocabulary",
+        btn_start_lesson: "Learn vocabulary (10 words)",
+        title_smart_lesson_source: "Source for new words",
+        start_sentence_lesson_title: "Practice Sentences",
+        btn_start_sentence_lesson: "Learn sentences (5 sentences)",
+        title_smart_sentence_source: "Source for new sentences",
+        smart_sentence_hint_due_many: "{count} due sentences waiting for review today.",
+        smart_sentence_hint_due_fill: "{count} sentences due. Filling remaining with new sentences from:",
+        smart_sentence_hint_all_done_new: "All caught up! Learn new sentences from:",
+        smart_sentence_hint_all_mastered: "Excellent! All sentences are currently reviewed.",
+        smart_sentence_hint_empty: "No sentences yet. Add sentences in the Manager!",
+        alert_no_sentences_title: "No sentences available",
+        alert_no_sentences_msg: "You haven't added any sentences in this language yet. Mark an entry as 'Sentence' in the Manager to practice here.",
+        cram_filter_all: "All (Words & Sentences)",
+        cram_filter_words: "Words only",
+        cram_filter_sentences: "Sentences only",
+        cram_size_5: "5 entries",
+        cram_size_10: "10 entries",
+        cram_size_20: "20 entries",
+        cram_size_50: "50 entries",
+        cram_size_all: "All entries",
+        btn_switch_to_keyboard: "⌨️ Use keyboard",
+        btn_switch_to_tiles: "🧩 Use tiles",
         cram_title: "Targeted Practice",
         cram_subtitle: "Practice mode: Does not modify levels or due dates.",
         btn_start_cram: "Practice selection",
-        cram_size_10: "10 words",
-        cram_size_20: "20 words",
-        cram_size_all: "All words",
         select_source_all: "🎲 All groups ({count} new)",
         select_source_none: "📁 Without group ({count} new)",
         select_source_group: "📁 {group} ({count} new)",
@@ -353,7 +396,11 @@ const TRANSLATIONS = {
         smart_hint_all_done_new: "All caught up! Learn new words from:",
         smart_hint_all_mastered: "Excellent! All words are currently reviewed.",
 
+        // Manager Tab & Pagination
         manager_title: "Vocabulary Manager",
+        placeholder_manager_search: "Search words or group...",
+        btn_clear_search_title: "Clear search",
+        title_page_size_select: "Entries per page",
         page_size_25: "25 per page",
         page_size_50: "50 per page",
         page_size_100: "100 per page",
@@ -379,12 +426,16 @@ const TRANSLATIONS = {
         bulk_delete: "Delete",
         empty_table_no_lang: "Please add a language first.",
         empty_table_no_words: "No vocabulary found.",
+        empty_table_no_matches: "No matching vocabulary found.",
 
+        // Settings Tab
         settings_title: "Settings",
         setting_ui_lang: "App Language",
         setting_ui_lang_desc: "Choose interface language.",
         setting_auto_speak: "Auto pronunciation",
         setting_auto_speak_desc: "Automatically pronounce words as soon as they appear.",
+        setting_native_autocomplete: "Word suggestion in your language",
+        setting_native_autocomplete_desc: "Automatically completes long words in your language after the first matching letters.",
         setting_offline_voice: "Use local speech voices offline",
         setting_offline_voice_desc: "Enables pronunciation without internet if voice package is installed.",
         setting_sound_fx: "Sound effects",
@@ -392,11 +443,16 @@ const TRANSLATIONS = {
         setting_backup_title: "Progress & Backup",
         setting_backup_desc: "Exports practiced words (level 1+) with their current levels and schedules.",
         btn_export_progress: "⬆️ Export progress",
+        setting_app_version: "App version",
+        btn_check_update: "Check for updates",
+        update_checking: "Checking...",
 
+        // Session Screen (Lessons)
         translate_to_target: "Translate to {target}:",
         translate_to_native: "Translate to English:",
         badge_new_word: "NEW",
         placeholder_answer: "Type your answer...",
+        sentence_slot_placeholder: "Tap tiles or drag them here",
         btn_check: "Check",
         btn_next: "Next",
         feedback_correct: "Correct!",
@@ -409,6 +465,7 @@ const TRANSLATIONS = {
         streak_hint_spelling: "Watch out for exact spelling.",
         streak_hint_paused: "Paused for this round – waiting in your next lesson!",
 
+        // Match Round (Blitz)
         matching_title: "Match Round ⚡",
         matching_subtitle: "Connect matching pairs",
         matching_intro_title: "{count} new words ⚡",
@@ -420,6 +477,7 @@ const TRANSLATIONS = {
         btn_matching_connect: "Connecting pairs...",
         btn_matching_to_exercise: "Continue to exercises",
 
+        // Summary Screen
         summary_title_cram: "Practice complete! 📚",
         summary_title_smart: "Lesson mastered! 🎉",
         summary_accuracy: "Accuracy",
@@ -436,6 +494,7 @@ const TRANSLATIONS = {
         summary_list_title: "All words from this round",
         btn_finish_session: "Back to Home Screen",
 
+        // Modals: My Languages
         modal_languages_title: "My Languages",
         btn_edit_languages: "Edit",
         btn_done_editing: "Done",
@@ -446,12 +505,12 @@ const TRANSLATIONS = {
         words_count_badge: "{count} words",
         word_count_badge_single: "1 word",
 
+        // Modals: New / Edit Word
         modal_word_title_new: "New Word ({lang})",
         modal_word_title_edit: "Edit Word ({lang})",
         lbl_word_group: "Group (Optional)",
-        placeholder_native_word: "e.g. [the] bank (finance), [the] money house",
-        placeholder_foreign_word: "e.g. [la] banque, [le] banc",
-        placeholder_group: "e.g. Lesson 1",
+        lbl_word_is_sentence: "Sentence",
+        badge_sentence_type: "Sentence",
         btn_delete_word: "🗑️ Delete word",
         alert_word_exists: "⚠️ This entry already exists:<br><strong>{nativeLang}:</strong> {native}<br><strong>{foreignLang}:</strong> {foreign}",
         alert_word_merge_native: "ℹ️ An entry for <strong>{native}</strong> already exists: <em>{foreign}</em>.<br>Add as alternative translation?",
@@ -459,17 +518,20 @@ const TRANSLATIONS = {
         btn_merge_to: "Add to \"{display}\"",
         btn_merge: "Merge",
 
+        // Modals: Add & Rename Language
         modal_add_lang_title: "Add Language",
         lbl_lang_preset: "Selection",
         select_lang_placeholder: "Please choose...",
         modal_rename_lang_title: "Rename Language",
         lbl_rename_lang: "Display name (max 30 chars)",
 
+        // Modals: Import
         modal_import_title: "Importing vocabulary...",
         btn_cancel_import: "Cancel import",
         import_cancelling: "Cancelling...",
         import_progress_text: "{current} of {total} ({pct}%)",
 
+        // Standard Buttons
         btn_cancel: "Cancel",
         btn_confirm: "Confirm",
         btn_save: "Save",
@@ -477,8 +539,11 @@ const TRANSLATIONS = {
         btn_understood: "Understood",
         btn_ok: "OK",
 
+        // Toasts
         toast_auto_speak_on: "Automatic pronunciation enabled",
         toast_auto_speak_off: "Automatic pronunciation disabled",
+        toast_native_autocomplete_on: "Word suggestion in your language enabled.",
+        toast_native_autocomplete_off: "Word suggestion in your language disabled.",
         toast_sound_on: "Sound effects enabled",
         toast_sound_off: "Sound effects disabled",
         toast_offline_voice_on: "Offline voice output enabled",
@@ -498,7 +563,15 @@ const TRANSLATIONS = {
         toast_import_cancelled: "Import cancelled ({imported} added, {merged} merged).",
         toast_words_bulk_deleted: "{count} words deleted.",
         toast_back_to_exit: "Press again to exit",
+        toast_sw_not_supported: "Service Worker is not supported in this browser.",
+        toast_sw_not_registered: "No active Service Worker registered.",
+        toast_update_found: "New update found! Reloading app...",
+        toast_update_downloading: "Downloading update...",
+        toast_update_installed: "New update installed! Reloading app...",
+        toast_update_up_to_date: "App is up to date ({version}).",
+        toast_update_error: "Error while checking for updates.",
 
+        // Dialogs & Alerts
         confirm_no_lang_title: "No language available",
         confirm_no_lang_msg: "You haven't added a language yet. Would you like to add one now?",
         btn_add_language_confirm: "Add language",
@@ -528,6 +601,7 @@ const TRANSLATIONS = {
         alert_all_done_msg: "All due words have been learned for today and there are no new words left in this selection.\n\nAdd new words or use 'Targeted Practice'.",
         alert_cram_empty_msg: "No words in this selection!",
 
+        // Streak Tooltips
         streak_tooltip_completed: "🔥 <strong>{days}</strong><small>Done today ({lessons})</small>",
         streak_title_completed: "🔥 Streak: {days} – Done for today! ({lessons} today)",
         streak_tooltip_increased: "🔥 <strong>{days}</strong><small>Streak increased!</small>",
@@ -547,759 +621,6 @@ const TRANSLATIONS = {
         format_days: count => count === 1 ? '1 day' : `${count} days`,
         format_lessons: count => count === 1 ? '1 lesson' : `${count} lessons`,
         sec_short: "sec."
-    },
-
-    es: {
-        native_lang_name: "Español",
-        lang_en_US: "Inglés (EE. UU.)",
-        lang_en_GB: "Inglés (Reino Unido)",
-        lang_es_ES: "Español",
-        lang_fr_FR: "Francés",
-        lang_it_IT: "Italiano",
-        lang_de_DE: "Alemán",
-        default_foreign_lang: "Idioma extranjero",
-
-        app_title: "Entrenador de Vocabulario",
-        nav_home: "Inicio",
-        nav_manager: "Gestor",
-        nav_settings: "Ajustes",
-        header_my_langs: "Mis idiomas",
-        header_add_lang: "Añadir idioma",
-        streak_badge_title: "Racha de estudio diaria",
-
-        stats_overview: "Resumen de estudio",
-        stats_total_words: "{count} palabras en total",
-        stats_total_word_single: "1 palabra en total",
-        stat_due_today: "Para hoy",
-        stat_in_training: "En repaso",
-        stat_due_tomorrow: "Mañana: {count} pendientes",
-        stat_still_new: "{count} nuevas",
-        levels_overview_title: "Progreso por niveles",
-        bar_lvl_0: "Nuevo (Nivel 0)",
-        bar_lvl_1_3: "Aprendiendo (Nivel 1-3)",
-        bar_lvl_4_7: "Afianzando (Nivel 4-7)",
-        bar_lvl_8_plus: "Dominado (Nivel 8-10)",
-        lbl_lvl_0: "Nuevo",
-        lbl_lvl_1_3: "1–3",
-        lbl_lvl_4_7: "4–7",
-        lbl_lvl_8_plus: "8+",
-
-        start_lesson_title: "Comenzar lección",
-        btn_start_lesson: "Aprender (10 palabras)",
-        cram_title: "Práctica enfocada",
-        cram_subtitle: "Modo práctica: No altera niveles ni fechas de vencimiento.",
-        btn_start_cram: "Practicar selección",
-        cram_size_10: "10 palabras",
-        cram_size_20: "20 palabras",
-        cram_size_all: "Todas las palabras",
-        select_source_all: "🎲 Todos los grupos ({count} nuevas)",
-        select_source_none: "📁 Sin grupo ({count} nuevas)",
-        select_source_group: "📁 {group} ({count} nuevas)",
-        select_cram_all: "📚 Todas las palabras ({count})",
-        select_cram_none: "📁 Sin grupo ({count})",
-        select_cram_new_today: "🌟 Solo añadidas hoy ({count})",
-        select_cram_all_today: "🔄 Repasadas hoy ({count})",
-        smart_hint_due_many: "{count} palabras pendientes para repasar hoy.",
-        smart_hint_due_fill: "{count} pendientes. Se completan con nuevas palabras de:",
-        smart_hint_all_done_new: "¡Todo al día! Aprende nuevas palabras de:",
-        smart_hint_all_mastered: "¡Excelente! Todas las palabras están al día.",
-
-        manager_title: "Gestor de Vocabulario",
-        page_size_25: "25 por página",
-        page_size_50: "50 por página",
-        page_size_100: "100 por página",
-        page_size_200: "200 por página",
-        page_size_all: "Ver todas",
-        btn_import: "⬇️ Importar",
-        btn_export: "⬆️ Exportar",
-        btn_new_word: "+ Nueva palabra",
-        th_group: "Grupo",
-        th_level: "Nivel",
-        th_due: "Vencimiento",
-        th_action: "Acción",
-        due_today_badge: "Para hoy",
-        due_tomorrow_badge: "Mañana",
-        btn_edit_title: "Editar",
-        pagination_page_info: "Página {current} de {total}",
-        pagination_first: "Primera página",
-        pagination_prev: "Página anterior",
-        pagination_next: "Página siguiente",
-        pagination_last: "Última página",
-        bulk_selected_count: "{count} seleccionadas",
-        bulk_export: "Exportar",
-        bulk_delete: "Eliminar",
-        empty_table_no_lang: "Crea un idioma primero.",
-        empty_table_no_words: "No hay vocabulario guardado.",
-
-        settings_title: "Ajustes",
-        setting_ui_lang: "Idioma de la App",
-        setting_ui_lang_desc: "Selecciona el idioma de la interfaz.",
-        setting_auto_speak: "Pronunciación automática",
-        setting_auto_speak_desc: "Reproduce las palabras extranjeras al aparecer.",
-        setting_offline_voice: "Voces locales sin conexión",
-        setting_offline_voice_desc: "Permite síntesis de voz sin internet si el paquete está instalado.",
-        setting_sound_fx: "Efectos de sonido",
-        setting_sound_fx_desc: "Reproduce sonidos para respuestas correctas, errores y lecciones.",
-        setting_backup_title: "Progreso y Copia de seguridad",
-        setting_backup_desc: "Exporta solo palabras practicadas (nivel 1+) con sus niveles y fechas.",
-        btn_export_progress: "⬆️ Exportar progreso",
-
-        translate_to_target: "Traduce al {target}:",
-        translate_to_native: "Traduce al español:",
-        badge_new_word: "NUEVO",
-        placeholder_answer: "Escribe la respuesta...",
-        btn_check: "Comprobar",
-        btn_next: "Continuar",
-        feedback_correct: "¡Correcto!",
-        feedback_typo: "¡Casi correcto! (Falta tipográfica)",
-        feedback_wrong: "Incorrecto",
-        feedback_solution: "Solución:",
-        feedback_listen_title: "Escuchar pronunciación",
-        feedback_replay_title: "Escuchar de nuevo",
-        streak_hint_blind_check: "¡Bien! Ahora inténtalo una vez sin ayuda.",
-        streak_hint_spelling: "Presta atención a la ortografía exacta.",
-        streak_hint_paused: "Pausada por ahora – ¡la repasaremos en la siguiente lección!",
-
-        matching_title: "Ronda relámpago ⚡",
-        matching_subtitle: "Une las parejas",
-        matching_intro_title: "{count} nuevas palabras ⚡",
-        matching_outro_title: "Resumen ⚡",
-        matching_stage_title_cram: "Ronda de práctica",
-        matching_stage_title_due: "Repaso de palabras pendientes",
-        matching_stage_title_new: "Aprender nuevas palabras",
-        matching_stage_title_new_simple: "Nuevas palabras",
-        btn_matching_connect: "Emparejando...",
-        btn_matching_to_exercise: "Ir a los ejercicios",
-
-        summary_title_cram: "¡Práctica terminada! 📚",
-        summary_title_smart: "¡Lección completada! 🎉",
-        summary_accuracy: "Precisión",
-        summary_duration: "Duración",
-        summary_lvl_up: "Subieron",
-        summary_lvl_same: "Sin cambios",
-        summary_lvl_down: "Bajaron",
-        summary_cram_notice: "📚 Modo práctica: Niveles y vencimientos no variaron.",
-        summary_show_details: "Ver detalles ▾",
-        summary_hide_details: "Ocultar detalles ▴",
-        summary_problem_title: "⚠️ Palabra a reforzar",
-        summary_problem_perfect: "🌟 ¡Ronda impecable! Sin ningún error.",
-        summary_error_count: "{count}x fallado",
-        summary_list_title: "Todas las palabras de esta ronda",
-        btn_finish_session: "Volver al inicio",
-
-        modal_languages_title: "Mis idiomas",
-        btn_edit_languages: "Editar",
-        btn_done_editing: "Listo",
-        btn_add_language: "➕ Añadir nuevo idioma",
-        btn_rename_lang_title: "Renombrar idioma",
-        btn_delete_lang_title: "Eliminar idioma",
-        modal_languages_empty: "No hay idiomas creados.",
-        words_count_badge: "{count} palabras",
-        word_count_badge_single: "1 palabra",
-
-        modal_word_title_new: "Nueva palabra ({lang})",
-        modal_word_title_edit: "Editar palabra ({lang})",
-        lbl_word_group: "Grupo (Opcional)",
-        placeholder_native_word: "ej. [el] banco (finanzas)",
-        placeholder_foreign_word: "ej. [the] bank",
-        placeholder_group: "ej. Lección 1",
-        btn_delete_word: "🗑️ Eliminar palabra",
-        alert_word_exists: "⚠️ Esta entrada ya existe:<br><strong>{nativeLang}:</strong> {native}<br><strong>{foreignLang}:</strong> {foreign}",
-        alert_word_merge_native: "ℹ️ Para <strong>{native}</strong> ya existe: <em>{foreign}</em>.<br>¿Añadir como traducción alternativa?",
-        alert_word_merge_foreign: "ℹ️ Para <strong>{foreign}</strong> ya existe: <em>{native}</em>.<br>¿Añadir como traducción alternativa?",
-        btn_merge_to: "Añadir a \"{display}\"",
-        btn_merge: "Combinar",
-
-        modal_add_lang_title: "Añadir idioma",
-        lbl_lang_preset: "Selección",
-        select_lang_placeholder: "Elige una opción...",
-        modal_rename_lang_title: "Renombrar idioma",
-        lbl_rename_lang: "Nombre visible (máx. 30 caracteres)",
-
-        modal_import_title: "Importando vocabulario...",
-        btn_cancel_import: "Cancelar importación",
-        import_cancelling: "Cancelando...",
-        import_progress_text: "{current} de {total} ({pct}%)",
-
-        btn_cancel: "Cancelar",
-        btn_confirm: "Confirmar",
-        btn_save: "Guardar",
-        btn_delete: "Eliminar",
-        btn_understood: "Entendido",
-        btn_ok: "Aceptar",
-
-        toast_auto_speak_on: "Pronunciación automática activada",
-        toast_auto_speak_off: "Pronunciación automática desactivada",
-        toast_sound_on: "Efectos de sonido activados",
-        toast_sound_off: "Efectos de sonido desactivados",
-        toast_offline_voice_on: "Voz sin conexión activada",
-        toast_offline_voice_off: "Voz sin conexión desactivada",
-        toast_word_saved: "Palabra guardada.",
-        toast_word_updated: "Palabra actualizada.",
-        toast_word_deleted: "Palabra eliminada.",
-        toast_meaning_merged: "Traducción alternativa guardada.",
-        toast_lang_added: "Idioma \"{name}\" añadido.",
-        toast_lang_renamed: "Idioma renombrado a \"{name}\".",
-        toast_lang_deleted: "Idioma \"{name}\" eliminado.",
-        toast_name_too_long: "Máximo 30 caracteres permitidos.",
-        toast_name_exists: "Ya existe un idioma con este nombre.",
-        toast_export_success: "Exportación descargada correctamente.",
-        toast_export_selection_success: "Selección exportada.",
-        toast_progress_export: "{count} palabras exportadas con progreso.",
-        toast_import_cancelled: "Importación cancelada ({imported} añadidas, {merged} combinadas).",
-        toast_words_bulk_deleted: "{count} palabras eliminadas.",
-        toast_back_to_exit: "Presiona otra vez para salir",
-
-        confirm_no_lang_title: "Sin idiomas creados",
-        confirm_no_lang_msg: "Aún no tienes ningún idioma. ¿Deseas añadir uno ahora?",
-        btn_add_language_confirm: "Añadir idioma",
-        confirm_delete_lang_title: "¿Eliminar idioma?",
-        confirm_delete_lang_msg: "¿Deseas eliminar definitivamente \"{name}\" y sus {count} palabras?",
-        confirm_delete_word_title: "¿Eliminar palabra?",
-        confirm_delete_word_msg: "¿Deseas eliminar permanentemente esta palabra?",
-        confirm_bulk_delete_title: "Eliminar seleccionadas",
-        confirm_bulk_delete_msg: "¿Realmente deseas eliminar {count} palabras seleccionadas?",
-        confirm_quit_session_title: "¿Salir de la lección?",
-        confirm_quit_session_msg: "¿Deseas abandonar esta ronda? Las palabras superadas quedarán guardadas.",
-        btn_quit_session: "Salir de la lección",
-        btn_continue_session: "Continuar",
-        alert_no_words_export_title: "Aviso",
-        alert_no_words_export_msg: "No hay vocabulario para exportar.",
-        alert_no_progress_export_msg: "No hay palabras aprendidas (nivel > 0) para exportar.",
-        alert_no_words_selected_msg: "No has seleccionado palabras para exportar.",
-        alert_empty_file_msg: "El archivo seleccionado no contiene palabras.",
-        alert_no_valid_entries_msg: "No se encontraron entradas válidas de vocabulario.",
-        alert_invalid_json_title: "Error",
-        alert_invalid_json_msg: "Archivo JSON no válido.",
-        alert_import_success_title: "Importación completada",
-        alert_import_success_msg: "Resultado para {lang}:\n• {imported} nuevas palabras añadidas\n• {merged} traducciones combinadas",
-        alert_too_few_words_title: "Vocabulario insuficiente",
-        alert_too_few_words_msg: "Añade al menos 10 palabras para iniciar una lección (actualmente: {count}/10).\n\nPuedes repasar usando 'Práctica enfocada'.",
-        alert_all_done_title: "¡Todo al día! 🎉",
-        alert_all_done_msg: "Todas las palabras pendientes ya se han repasado hoy.\n\nAñade nuevas palabras o practica de forma enfocada.",
-        alert_cram_empty_msg: "¡No hay palabras en esta selección!",
-
-        streak_tooltip_completed: "🔥 <strong>{days}</strong><small>Completado hoy ({lessons})</small>",
-        streak_title_completed: "🔥 Racha: {days} – ¡Completado hoy! ({lessons} hoy)",
-        streak_tooltip_increased: "🔥 <strong>{days}</strong><small>¡Racha aumentada!</small>",
-        streak_title_increased: "🔥 ¡Racha aumentada: {days}!",
-        streak_tooltip_pending: "⏳ <strong>{days}</strong><small>Falta 1 lección hoy</small>",
-        streak_title_pending: "⏳ Racha: {days} – ¡Completa 1 lección!",
-        streak_tooltip_saved: "🔥 <strong>{days}</strong><small>¡Racha salvada!</small>",
-        streak_title_saved: "🔥 ¡Racha salvada! {days}!",
-        streak_tooltip_at_risk: "⚠️ <strong>¡Racha en peligro!</strong><small>Faltan {lessons} para salvarla ({done}/3)</small>",
-        streak_title_at_risk: "⚠️ ¡Racha en peligro! Completa {lessons} hoy ({done}/3)",
-        streak_tooltip_new: "🔥 <strong>1 día</strong><small>¡Nueva racha comenzada!</small>",
-        streak_title_new: "🔥 ¡Nueva racha iniciada: 1 día!",
-        streak_tooltip_inactive: "⚪ <strong>Sin racha activa</strong><small>Empieza hoy con 1 lección</small>",
-        streak_title_inactive: "⚪ Iniciar racha: ¡Completa 1 lección hoy!",
-        streak_default_label: "Racha de estudio",
-
-        format_days: count => count === 1 ? '1 día' : `${count} días`,
-        format_lessons: count => count === 1 ? '1 lección' : `${count} lecciones`,
-        sec_short: "s"
-    },
-
-    fr: {
-        native_lang_name: "Français",
-        lang_en_US: "Anglais (États-Unis)",
-        lang_en_GB: "Anglais (Royaume-Uni)",
-        lang_es_ES: "Espagnol",
-        lang_fr_FR: "Français",
-        lang_it_IT: "Italien",
-        lang_de_DE: "Allemand",
-        default_foreign_lang: "Langue étrangère",
-
-        app_title: "Entraîneur de Vocabulaire",
-        nav_home: "Accueil",
-        nav_manager: "Gestionnaire",
-        nav_settings: "Options",
-        header_my_langs: "Mes langues",
-        header_add_lang: "Ajouter une langue",
-        streak_badge_title: "Série d'apprentissage quotidienne",
-
-        stats_overview: "Aperçu de l'apprentissage",
-        stats_total_words: "{count} mots au total",
-        stats_total_word_single: "1 mot au total",
-        stat_due_today: "À réviser aujourd'hui",
-        stat_in_training: "En cours",
-        stat_due_tomorrow: "Demain : {count} à réviser",
-        stat_still_new: "{count} encore nouveaux",
-        levels_overview_title: "Progression par niveaux",
-        bar_lvl_0: "Nouveau (Niveau 0)",
-        bar_lvl_1_3: "Apprentissage (Niveau 1-3)",
-        bar_lvl_4_7: "Consolidation (Niveau 4-7)",
-        bar_lvl_8_plus: "Maîtrisé (Niveau 8-10)",
-        lbl_lvl_0: "Nouv.",
-        lbl_lvl_1_3: "1–3",
-        lbl_lvl_4_7: "4–7",
-        lbl_lvl_8_plus: "8+",
-
-        start_lesson_title: "Démarrer une leçon",
-        btn_start_lesson: "Apprendre (10 mots)",
-        cram_title: "Entraînement ciblé",
-        cram_subtitle: "Mode entraînement : Ne modifie ni les niveaux ni les dates.",
-        btn_start_cram: "S'entraîner",
-        cram_size_10: "10 mots",
-        cram_size_20: "20 mots",
-        cram_size_all: "Tous les mots",
-        select_source_all: "🎲 Tous les groupes ({count} nouv.)",
-        select_source_none: "📁 Sans groupe ({count} nouv.)",
-        select_source_group: "📁 {group} ({count} nouv.)",
-        select_cram_all: "📚 Tous les mots ({count})",
-        select_cram_none: "📁 Sans groupe ({count})",
-        select_cram_new_today: "🌟 Ajoutés aujourd'hui ({count})",
-        select_cram_all_today: "🔄 Révisés aujourd'hui ({count})",
-        smart_hint_due_many: "{count} mots à réviser aujourd'hui.",
-        smart_hint_due_fill: "{count} mots à réviser. Complété avec de nouveaux mots de :",
-        smart_hint_all_done_new: "Tout est à jour ! Apprenez de nouveaux mots de :",
-        smart_hint_all_mastered: "Parfait ! Tout le vocabulaire est révisé.",
-
-        manager_title: "Gestionnaire de vocabulaire",
-        page_size_25: "25 par page",
-        page_size_50: "50 par page",
-        page_size_100: "100 par page",
-        page_size_200: "200 par page",
-        page_size_all: "Afficher tout",
-        btn_import: "⬇️ Importer",
-        btn_export: "⬆️ Exporter",
-        btn_new_word: "+ Nouveau mot",
-        th_group: "Groupe",
-        th_level: "Niveau",
-        th_due: "Échéance",
-        th_action: "Action",
-        due_today_badge: "Pour aujourd'hui",
-        due_tomorrow_badge: "Demain",
-        btn_edit_title: "Modifier",
-        pagination_page_info: "Page {current} sur {total}",
-        pagination_first: "Première page",
-        pagination_prev: "Page précédente",
-        pagination_next: "Page suivante",
-        pagination_last: "Dernière page",
-        bulk_selected_count: "{count} sélectionnés",
-        bulk_export: "Exporter",
-        bulk_delete: "Supprimer",
-        empty_table_no_lang: "Veuillez d'abord ajouter une langue.",
-        empty_table_no_words: "Aucun mot enregistré.",
-
-        settings_title: "Options",
-        setting_ui_lang: "Langue de l'application",
-        setting_ui_lang_desc: "Choisissez la langue de l'interface.",
-        setting_auto_speak: "Prononciation automatique",
-        setting_auto_speak_desc: "Prononce les mots étrangers dès leur apparition.",
-        setting_offline_voice: "Voix locales hors ligne",
-        setting_offline_voice_desc: "Permet la synthèse vocale sans internet si installée.",
-        setting_sound_fx: "Effets sonores",
-        setting_sound_fx_desc: "Joue des sons pour les réponses correctes et leçons terminées.",
-        setting_backup_title: "Progression & Sauvegarde",
-        setting_backup_desc: "Exporte uniquement les mots appris (niveau 1+) avec leurs échéances.",
-        btn_export_progress: "⬆️ Exporter la progression",
-
-        translate_to_target: "Traduisez en {target} :",
-        translate_to_native: "Traduisez en français :",
-        badge_new_word: "NOUVEAU",
-        placeholder_answer: "Saisissez votre réponse...",
-        btn_check: "Vérifier",
-        btn_next: "Suivant",
-        feedback_correct: "Correct !",
-        feedback_typo: "Presque ! (Faute de frappe)",
-        feedback_wrong: "Faux",
-        feedback_solution: "Solution :",
-        feedback_listen_title: "Écouter la prononciation",
-        feedback_replay_title: "Réécouter",
-        streak_hint_blind_check: "Bravo ! Réessayez maintenant sans aide.",
-        streak_hint_spelling: "Attention à l'orthographe exacte.",
-        streak_hint_paused: "En pause pour ce tour – à revoir dans la prochaine leçon !",
-
-        matching_title: "Session éclair ⚡",
-        matching_subtitle: "Reliez les paires",
-        matching_intro_title: "{count} nouveaux mots ⚡",
-        matching_outro_title: "Résumé ⚡",
-        matching_stage_title_cram: "Tour d'entraînement",
-        matching_stage_title_due: "Révision des mots à échéance",
-        matching_stage_title_new: "Apprentissage des nouveaux mots",
-        matching_stage_title_new_simple: "Nouveaux mots",
-        btn_matching_connect: "Reliez les paires...",
-        btn_matching_to_exercise: "Continuer vers les exercices",
-
-        summary_title_cram: "Entraînement terminé ! 📚",
-        summary_title_smart: "Leçon maîtrisée ! 🎉",
-        summary_accuracy: "Précision",
-        summary_duration: "Durée",
-        summary_lvl_up: "Progressé",
-        summary_lvl_same: "Inchangé",
-        summary_lvl_down: "Régressé",
-        summary_cram_notice: "📚 Mode entraînement : Niveaux et échéances inchangés.",
-        summary_show_details: "Afficher les détails ▾",
-        summary_hide_details: "Masquer les détails ▴",
-        summary_problem_title: "⚠️ Mot à travailler",
-        summary_problem_perfect: "🌟 Session parfaite ! Aucune erreur.",
-        summary_error_count: "{count}x faux",
-        summary_list_title: "Tous les mots de cette session",
-        btn_finish_session: "Retour à l'accueil",
-
-        modal_languages_title: "Mes langues",
-        btn_edit_languages: "Modifier",
-        btn_done_editing: "Terminé",
-        btn_add_language: "➕ Ajouter une langue",
-        btn_rename_lang_title: "Renommer la langue",
-        btn_delete_lang_title: "Supprimer la langue",
-        modal_languages_empty: "Aucune langue enregistrée.",
-        words_count_badge: "{count} mots",
-        word_count_badge_single: "1 mot",
-
-        modal_word_title_new: "Nouveau mot ({lang})",
-        modal_word_title_edit: "Modifier le mot ({lang})",
-        lbl_word_group: "Groupe (Optionnel)",
-        placeholder_native_word: "ex. [la] banque (finance)",
-        placeholder_foreign_word: "ex. [the] bank",
-        placeholder_group: "ex. Leçon 1",
-        btn_delete_word: "🗑️ Supprimer le mot",
-        alert_word_exists: "⚠️ Cette entrée existe déjà :<br><strong>{nativeLang} :</strong> {native}<br><strong>{foreignLang} :</strong> {foreign}",
-        alert_word_merge_native: "ℹ️ Pour <strong>{native}</strong> il existe déjà : <em>{foreign}</em>.<br>Ajouter comme traduction alternative ?",
-        alert_word_merge_foreign: "ℹ️ Pour <strong>{foreign}</strong> il existe déjà : <em>{native}</em>.<br>Ajouter comme traduction alternative ?",
-        btn_merge_to: "Ajouter à \"{display}\"",
-        btn_merge: "Fusionner",
-
-        modal_add_lang_title: "Ajouter une langue",
-        lbl_lang_preset: "Sélection",
-        select_lang_placeholder: "Veuillez choisir...",
-        modal_rename_lang_title: "Renommer la langue",
-        lbl_rename_lang: "Nom affiché (max. 30 caractères)",
-
-        modal_import_title: "Importation du vocabulaire...",
-        btn_cancel_import: "Annuler l'importation",
-        import_cancelling: "Annulation...",
-        import_progress_text: "{current} sur {total} ({pct}%)",
-
-        btn_cancel: "Annuler",
-        btn_confirm: "Confirmer",
-        btn_save: "Enregistrer",
-        btn_delete: "Supprimer",
-        btn_understood: "Compris",
-        btn_ok: "OK",
-
-        toast_auto_speak_on: "Prononciation automatique activée",
-        toast_auto_speak_off: "Prononciation automatique désactivée",
-        toast_sound_on: "Effets sonores activés",
-        toast_sound_off: "Effets sonores désactivés",
-        toast_offline_voice_on: "Synthèse hors ligne activée",
-        toast_offline_voice_off: "Synthèse hors ligne désactivée",
-        toast_word_saved: "Mot enregistré.",
-        toast_word_updated: "Mot mis à jour.",
-        toast_word_deleted: "Mot supprimé.",
-        toast_meaning_merged: "Traduction alternative enregistrée.",
-        toast_lang_added: "Langue \"{name}\" ajoutée.",
-        toast_lang_renamed: "Langue renommée en \"{name}\".",
-        toast_lang_deleted: "Langue \"{name}\" supprimée.",
-        toast_name_too_long: "30 caractères maximum autorisés.",
-        toast_name_exists: "Une langue avec ce nom existe déjà.",
-        toast_export_success: "Exportation téléchargée avec succès.",
-        toast_export_selection_success: "Sélection exportée.",
-        toast_progress_export: "{count} mots exportés avec progression.",
-        toast_import_cancelled: "Importation annulée ({imported} ajoutés, {merged} combinés).",
-        toast_words_bulk_deleted: "{count} mots supprimés.",
-        toast_back_to_exit: "Appuyez à nouveau pour quitter",
-
-        confirm_no_lang_title: "Aucune langue",
-        confirm_no_lang_msg: "Vous n'avez pas encore configuré de langue. En ajouter une maintenant ?",
-        btn_add_language_confirm: "Ajouter une langue",
-        confirm_delete_lang_title: "Supprimer la langue ?",
-        confirm_delete_lang_msg: "Voulez-vous vraiment supprimer définitivement \"{name}\" et ses {count} mots ?",
-        confirm_delete_word_title: "Supprimer le mot ?",
-        confirm_delete_word_msg: "Voulez-vous vraiment supprimer ce mot définitivement ?",
-        confirm_bulk_delete_title: "Supprimer la sélection",
-        confirm_bulk_delete_msg: "Voulez-vous vraiment supprimer les {count} mots sélectionnés ?",
-        confirm_quit_session_title: "Quitter la leçon ?",
-        confirm_quit_session_msg: "Voulez-vous vraiment quitter ? Les mots déjà maîtrisés sont enregistrés.",
-        btn_quit_session: "Quitter la leçon",
-        btn_continue_session: "Continuer",
-        alert_no_words_export_title: "Information",
-        alert_no_words_export_msg: "Aucun mot à exporter.",
-        alert_no_progress_export_msg: "Aucun mot appris (niveau > 0) à exporter.",
-        alert_no_words_selected_msg: "Aucun mot sélectionné pour l'exportation.",
-        alert_empty_file_msg: "Le fichier sélectionné ne contient aucun mot.",
-        alert_no_valid_entries_msg: "Aucune entrée de vocabulaire valide trouvée.",
-        alert_invalid_json_title: "Erreur",
-        alert_invalid_json_msg: "Fichier JSON non valide lors de l'importation.",
-        alert_import_success_title: "Importation terminée",
-        alert_import_success_msg: "Résultat pour {lang} :\n• {imported} nouveaux mots ajoutés\n• {merged} traductions combinées",
-        alert_too_few_words_title: "Pas assez de vocabulaire",
-        alert_too_few_words_msg: "Ajoutez au moins 10 mots pour lancer une leçon (actuellement : {count}/10).\n\nVous pouvez réviser via 'Entraînement ciblé'.",
-        alert_all_done_title: "Tout est à jour ! 🎉",
-        alert_all_done_msg: "Tous les mots à réviser sont terminés pour aujourd'hui.\n\nAjoutez des mots ou utilisez l'entraînement ciblé.",
-        alert_cram_empty_msg: "Aucun mot dans cette sélection !",
-
-        streak_tooltip_completed: "🔥 <strong>{days}</strong><small>Terminé aujourd'hui ({lessons})</small>",
-        streak_title_completed: "🔥 Série : {days} – Terminé pour aujourd'hui ! ({lessons} aujourd'hui)",
-        streak_tooltip_increased: "🔥 <strong>{days}</strong><small>Série augmentée !</small>",
-        streak_title_increased: "🔥 Série augmentée : {days} !",
-        streak_tooltip_pending: "⏳ <strong>{days}</strong><small>Encore 1 leçon aujourd'hui</small>",
-        streak_title_pending: "⏳ Série : {days} – Terminez 1 leçon !",
-        streak_tooltip_saved: "🔥 <strong>{days}</strong><small>Série sauvée !</small>",
-        streak_title_saved: "🔥 Série sauvée ! {days} !",
-        streak_tooltip_at_risk: "⚠️ <strong>Série en danger !</strong><small>Encore {lessons} pour la sauver ({done}/3)</small>",
-        streak_title_at_risk: "⚠️ Série en danger ! Complétez {lessons} aujourd'hui ({done}/3)",
-        streak_tooltip_new: "🔥 <strong>1 jour</strong><small>Nouvelle série commencée !</small>",
-        streak_title_new: "🔥 Nouvelle série : 1 jour !",
-        streak_tooltip_inactive: "⚪ <strong>Pas de série active</strong><small>Commencez aujourd'hui par 1 leçon</small>",
-        streak_title_inactive: "⚪ Commencer une série : terminez 1 leçon !",
-        streak_default_label: "Série d'apprentissage",
-
-        format_days: count => count === 1 ? '1 jour' : `${count} jours`,
-        format_lessons: count => count === 1 ? '1 leçon' : `${count} leçons`,
-        sec_short: "s"
-    },
-
-    it: {
-        native_lang_name: "Italiano",
-        lang_en_US: "Inglese (USA)",
-        lang_en_GB: "Inglese (UK)",
-        lang_es_ES: "Spagnolo",
-        lang_fr_FR: "Francese",
-        lang_it_IT: "Italiano",
-        lang_de_DE: "Tedesco",
-        default_foreign_lang: "Lingua straniera",
-
-        app_title: "Trainer di Vocaboli",
-        nav_home: "Home",
-        nav_manager: "Gestione",
-        nav_settings: "Opzioni",
-        header_my_langs: "Le mie lingue",
-        header_add_lang: "Aggiungi lingua",
-        streak_badge_title: "Streak giornaliero",
-
-        stats_overview: "Riepilogo apprendimento",
-        stats_total_words: "{count} vocaboli totali",
-        stats_total_word_single: "1 vocabolo totale",
-        stat_due_today: "Per oggi",
-        stat_in_training: "In ripasso",
-        stat_due_tomorrow: "Domani: {count} da ripassare",
-        stat_still_new: "{count} ancora nuovi",
-        levels_overview_title: "Progresso per livelli",
-        bar_lvl_0: "Nuovo (Livello 0)",
-        bar_lvl_1_3: "Apprendimento (Livello 1-3)",
-        bar_lvl_4_7: "Consolidamento (Livello 4-7)",
-        bar_lvl_8_plus: "Padroneggiato (Livello 8-10)",
-        lbl_lvl_0: "Nuovo",
-        lbl_lvl_1_3: "1–3",
-        lbl_lvl_4_7: "4–7",
-        lbl_lvl_8_plus: "8+",
-
-        start_lesson_title: "Inizia lezione",
-        btn_start_lesson: "Impara (10 parole)",
-        cram_title: "Esercizio mirato",
-        cram_subtitle: "Modalità esercizio: non modifica livelli né scadenze.",
-        btn_start_cram: "Esercita selezione",
-        cram_size_10: "10 parole",
-        cram_size_20: "20 parole",
-        cram_size_all: "Tutte le parole",
-        select_source_all: "🎲 Tutti i gruppi ({count} nuove)",
-        select_source_none: "📁 Senza gruppo ({count} nuove)",
-        select_source_group: "📁 {group} ({count} nuove)",
-        select_cram_all: "📚 Tutte le parole ({count})",
-        select_cram_none: "📁 Senza gruppo ({count})",
-        select_cram_new_today: "🌟 Aggiunte solo oggi ({count})",
-        select_cram_all_today: "🔄 Esercitate oggi ({count})",
-        smart_hint_due_many: "{count} parole da ripassare oggi.",
-        smart_hint_due_fill: "{count} parole da ripassare. Completate con nuove parole da:",
-        smart_hint_all_done_new: "Tutto al passo! Impara nuove parole da:",
-        smart_hint_all_mastered: "Ottimo! Tutti i vocaboli sono aggiornati.",
-
-        manager_title: "Gestione Vocaboli",
-        page_size_25: "25 per pagina",
-        page_size_50: "50 per pagina",
-        page_size_100: "100 per pagina",
-        page_size_200: "200 per pagina",
-        page_size_all: "Mostra tutte",
-        btn_import: "⬇️ Importa",
-        btn_export: "⬆️ Esporta",
-        btn_new_word: "+ Nuova parola",
-        th_group: "Gruppo",
-        th_level: "Livello",
-        th_due: "Scadenza",
-        th_action: "Azione",
-        due_today_badge: "Per oggi",
-        due_tomorrow_badge: "Domani",
-        btn_edit_title: "Modifica",
-        pagination_page_info: "Pagina {current} di {total}",
-        pagination_first: "Prima pagina",
-        pagination_prev: "Pagina precedente",
-        pagination_next: "Pagina successiva",
-        pagination_last: "Ultima pagina",
-        bulk_selected_count: "{count} selezionate",
-        bulk_export: "Esporta",
-        bulk_delete: "Elimina",
-        empty_table_no_lang: "Aggiungi prima una lingua.",
-        empty_table_no_words: "Nessun vocabolo presente.",
-
-        settings_title: "Opzioni",
-        setting_ui_lang: "Lingua dell'App",
-        setting_ui_lang_desc: "Scegli la lingua dell'interfaccia.",
-        setting_auto_speak: "Pronuncia automatica",
-        setting_auto_speak_desc: "Riproduce i vocaboli stranieri appena visualizzati.",
-        setting_offline_voice: "Voci locali offline",
-        setting_offline_voice_desc: "Permette la sintesi vocale senza internet se installata.",
-        setting_sound_fx: "Effetti sonori",
-        setting_sound_fx_desc: "Riproduce suoni per risposte corrette ed errori.",
-        setting_backup_title: "Progresso & Backup",
-        setting_backup_desc: "Esporta solo le parole studiate (livello 1+) con le loro scadenze.",
-        btn_export_progress: "⬆️ Esporta progresso",
-
-        translate_to_target: "Traduci in {target}:",
-        translate_to_native: "Traduci in italiano:",
-        badge_new_word: "NUOVO",
-        placeholder_answer: "Scrivi la risposta...",
-        btn_check: "Verifica",
-        btn_next: "Avanti",
-        feedback_correct: "Corretto!",
-        feedback_typo: "Quasi corretto! (Refuso)",
-        feedback_wrong: "Sbagliato",
-        feedback_solution: "Soluzione:",
-        feedback_listen_title: "Ascolta pronuncia",
-        feedback_replay_title: "Riascolta",
-        streak_hint_blind_check: "Ottimo! Ora riprova senza aiuti.",
-        streak_hint_spelling: "Fai attenzione all'ortografia esatta.",
-        streak_hint_paused: "In pausa per questo giro – ti aspetta nella prossima lezione!",
-
-        matching_title: "Giro lampo ⚡",
-        matching_subtitle: "Collega le coppie",
-        matching_intro_title: "{count} nuove parole ⚡",
-        matching_outro_title: "Riepilogo ⚡",
-        matching_stage_title_cram: "Giro di pratica",
-        matching_stage_title_due: "Ripasso vocaboli in scadenza",
-        matching_stage_title_new: "Impara nuove parole",
-        matching_stage_title_new_simple: "Nuove parole",
-        btn_matching_connect: "Collega le coppie...",
-        btn_matching_to_exercise: "Continua con gli esercizi",
-
-        summary_title_cram: "Esercizio completato! 📚",
-        summary_title_smart: "Lezione completata! 🎉",
-        summary_accuracy: "Precisione",
-        summary_duration: "Durata",
-        summary_lvl_up: "Saliti di livello",
-        summary_lvl_same: "Invariati",
-        summary_lvl_down: "Scesi di livello",
-        summary_cram_notice: "📚 Modalità esercizio: livelli e scadenze invariati.",
-        summary_show_details: "Mostra dettagli ▾",
-        summary_hide_details: "Nascondi dettagli ▴",
-        summary_problem_title: "⚠️ Parola su cui concentrarsi",
-        summary_problem_perfect: "🌟 Sessione impeccabile! Nessun errore.",
-        summary_error_count: "{count}x sbagliato",
-        summary_list_title: "Tutti i vocaboli di questa sessione",
-        btn_finish_session: "Torna alla Home",
-
-        modal_languages_title: "Le mie lingue",
-        btn_edit_languages: "Modifica",
-        btn_done_editing: "Fatto",
-        btn_add_language: "➕ Aggiungi nuova lingua",
-        btn_rename_lang_title: "Rinomina lingua",
-        btn_delete_lang_title: "Elimina lingua",
-        modal_languages_empty: "Nessuna lingua presente.",
-        words_count_badge: "{count} vocaboli",
-        word_count_badge_single: "1 vocabolo",
-
-        modal_word_title_new: "Nuova parola ({lang})",
-        modal_word_title_edit: "Modifica parola ({lang})",
-        lbl_word_group: "Gruppo (Opzionale)",
-        placeholder_native_word: "es. [la] banca",
-        placeholder_foreign_word: "es. [the] bank",
-        placeholder_group: "es. Lezione 1",
-        btn_delete_word: "🗑️ Elimina parola",
-        alert_word_exists: "⚠️ Questa voce esiste già:<br><strong>{nativeLang}:</strong> {native}<br><strong>{foreignLang}:</strong> {foreign}",
-        alert_word_merge_native: "ℹ️ Per <strong>{native}</strong> esiste già: <em>{foreign}</em>.<br>Aggiungere come traduzione alternativa?",
-        alert_word_merge_foreign: "ℹ️ Per <strong>{foreign}</strong> esiste già: <em>{native}</em>.<br>Aggiungere come traduzione alternativa?",
-        btn_merge_to: "Aggiungi a \"{display}\"",
-        btn_merge: "Unisci",
-
-        modal_add_lang_title: "Aggiungi lingua",
-        lbl_lang_preset: "Selezione",
-        select_lang_placeholder: "Seleziona...",
-        modal_rename_lang_title: "Rinomina lingua",
-        lbl_rename_lang: "Nome visualizzato (max 30 caratteri)",
-
-        modal_import_title: "Importazione vocaboli...",
-        btn_cancel_import: "Annulla importazione",
-        import_cancelling: "Annullamento in corso...",
-        import_progress_text: "{current} di {total} ({pct}%)",
-
-        btn_cancel: "Annulla",
-        btn_confirm: "Conferma",
-        btn_save: "Salva",
-        btn_delete: "Elimina",
-        btn_understood: "Ho capito",
-        btn_ok: "OK",
-
-        toast_auto_speak_on: "Pronuncia automatica attivata",
-        toast_auto_speak_off: "Pronuncia automatica disattivata",
-        toast_sound_on: "Effetti sonori attivati",
-        toast_sound_off: "Effetti sonori disattivati",
-        toast_offline_voice_on: "Sintesi vocale offline attivata",
-        toast_offline_voice_off: "Sintesi vocale offline disattivata",
-        toast_word_saved: "Vocabolo aggiunto.",
-        toast_word_updated: "Vocabolo aggiornato.",
-        toast_word_deleted: "Vocabolo eliminato.",
-        toast_meaning_merged: "Traduzione alternativa salvata.",
-        toast_lang_added: "Lingua \"{name}\" aggiunta.",
-        toast_lang_renamed: "Lingua rinominata in \"{name}\".",
-        toast_lang_deleted: "Lingua \"{name}\" eliminata.",
-        toast_name_too_long: "Massimo 30 caratteri consentiti.",
-        toast_name_exists: "Una lingua con questo nome esiste già.",
-        toast_export_success: "Esportazione scaricata con successo.",
-        toast_export_selection_success: "Selezione esportata.",
-        toast_progress_export: "{count} vocaboli esportati con progresso.",
-        toast_import_cancelled: "Importazione annullata ({imported} aggiunti, {merged} combinati).",
-        toast_words_bulk_deleted: "{count} parole eliminate.",
-        toast_back_to_exit: "Premi di nuovo per uscire",
-
-        confirm_no_lang_title: "Nessuna lingua presente",
-        confirm_no_lang_msg: "Non hai ancora configurato nessuna lingua. Desideri aggiungerne una adesso?",
-        btn_add_language_confirm: "Aggiungi lingua",
-        confirm_delete_lang_title: "Eliminare lingua?",
-        confirm_delete_lang_msg: "Vuoi davvero eliminare definitivamente \"{name}\" e tutti i suoi {count} vocaboli?",
-        confirm_delete_word_title: "Eliminare parola?",
-        confirm_delete_word_msg: "Vuoi davvero eliminare definitivamente questa parola?",
-        confirm_bulk_delete_title: "Elimina selezionati",
-        confirm_bulk_delete_msg: "Vuoi davvero eliminare {count} vocaboli selezionati?",
-        confirm_quit_session_title: "Uscire dalla lezione?",
-        confirm_quit_session_msg: "Vuoi davvero uscire? Le parole completate resteranno salvate.",
-        btn_quit_session: "Esci dalla lezione",
-        btn_continue_session: "Continua",
-        alert_no_words_export_title: "Avviso",
-        alert_no_words_export_msg: "Nessun vocabolo disponibile da esportare.",
-        alert_no_progress_export_msg: "Nessun vocabolo appreso (livello > 0) da esportare.",
-        alert_no_words_selected_msg: "Nessun vocabolo selezionato per l'esportazione.",
-        alert_empty_file_msg: "Il file selezionato non contiene vocaboli.",
-        alert_no_valid_entries_msg: "Nessun vocabolo valido trovato nel file.",
-        alert_invalid_json_title: "Errore",
-        alert_invalid_json_msg: "File JSON non valido durante l'importazione.",
-        alert_import_success_title: "Importazione completata",
-        alert_import_success_msg: "Risultato per {lang}:\n• {imported} nuovi vocaboli aggiunti\n• {merged} traduzioni combinate",
-        alert_too_few_words_title: "Troppo pochi vocaboli",
-        alert_too_few_words_msg: "Aggiungi almeno 10 vocaboli per avviare una lezione (attualmente: {count}/10).\n\nPuoi ripassare con 'Esercizio mirato'.",
-        alert_all_done_title: "Tutto completato! 🎉",
-        alert_all_done_msg: "Tutti i vocaboli in scadenza sono stati ripassati per oggi.\n\nAggiungi nuove parole o usa l'esercizio mirato.",
-        alert_cram_empty_msg: "Nessuna parola in questa selezione!",
-
-        streak_tooltip_completed: "🔥 <strong>{days}</strong><small>Completato oggi ({lessons})</small>",
-        streak_title_completed: "🔥 Streak: {days} – Fatto per oggi! ({lessons} oggi)",
-        streak_tooltip_increased: "🔥 <strong>{days}</strong><small>Streak aumentato!</small>",
-        streak_title_increased: "🔥 Streak aumentato: {days}!",
-        streak_tooltip_pending: "⏳ <strong>{days}</strong><small>Manca 1 lezione oggi</small>",
-        streak_title_pending: "⏳ Streak: {days} – Completa 1 lezione!",
-        streak_tooltip_saved: "🔥 <strong>{days}</strong><small>Streak salvato!</small>",
-        streak_title_saved: "🔥 Streak salvato! {days}!",
-        streak_tooltip_at_risk: "⚠️ <strong>Streak in pericolo!</strong><small>Ancora {lessons} per salvarlo ({done}/3)</small>",
-        streak_title_at_risk: "⚠️ Streak in pericolo! Completa {lessons} oggi ({done}/3)",
-        streak_tooltip_new: "🔥 <strong>1 giorno</strong><small>Nuovo streak avviato!</small>",
-        streak_title_new: "🔥 Nuovo streak avviato: 1 giorno!",
-        streak_tooltip_inactive: "⚪ <strong>Nessuno streak attivo</strong><small>Inizia oggi con 1 lezione</small>",
-        streak_title_inactive: "⚪ Avvia streak: completa 1 lezione oggi!",
-        streak_default_label: "Streak di studio",
-
-        format_days: count => count === 1 ? '1 giorno' : `${count} giorni`,
-        format_lessons: count => count === 1 ? '1 lezione' : `${count} lezioni`,
-        sec_short: "s"
     }
 };
 
@@ -1307,25 +628,28 @@ const TRANSLATIONS = {
 // TRANSLATION ENGINE & HELPER FUNCTIONS
 // ==========================================
 
-const SUPPORTED_LANGUAGES = ['de', 'en', 'es', 'fr', 'it'];
+const SUPPORTED_LANGUAGES = ['de', 'en'];
 
 function detectInitialLanguage() {
     const saved = localStorage.getItem('vocab_ui_lang');
     if (saved && SUPPORTED_LANGUAGES.includes(saved)) {
         return saved;
     }
-    const navLang = (navigator.language || navigator.userLanguage || 'de').slice(0, 2).toLowerCase();
+    const navLang = (navigator.language || navigator.userLanguage || FALLBACK_LANG).slice(0, 2).toLowerCase();
     if (SUPPORTED_LANGUAGES.includes(navLang)) {
         return navLang;
     }
-    return 'de';
+    return FALLBACK_LANG;
 }
 
 let currentUiLang = detectInitialLanguage();
 
 function t(key, params = {}) {
-    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS['de'];
-    let val = langDict[key] !== undefined ? langDict[key] : (TRANSLATIONS['de'][key] !== undefined ? TRANSLATIONS['de'][key] : key);
+    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS[FALLBACK_LANG];
+    const fallbackDict = TRANSLATIONS[FALLBACK_LANG];
+    let val = langDict[key] !== undefined
+        ? langDict[key]
+        : (fallbackDict[key] !== undefined ? fallbackDict[key] : key);
 
     if (typeof val === 'function') {
         return val(params);
@@ -1338,7 +662,7 @@ function t(key, params = {}) {
     return text;
 }
 
-// Helfer: Liefert den Namen der Muttersprache in der eigenen Sprache ("Deutsch", "English", "Español"...)
+// Helfer: Liefert den Namen der Muttersprache in der eigenen Sprache ("Deutsch", "English")
 function getNativeLanguageName() {
     return t('native_lang_name');
 }
@@ -1348,27 +672,30 @@ function getLocalizedLanguageName(langCode, fallbackName = '') {
     if (!langCode) return fallbackName || t('default_foreign_lang');
     const clean = langCode.replace('-', '_');
     const key = `lang_${clean}`;
-    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS['de'];
+    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS[FALLBACK_LANG];
     if (langDict[key]) return langDict[key];
+    if (TRANSLATIONS[FALLBACK_LANG][key]) return TRANSLATIONS[FALLBACK_LANG][key];
     return fallbackName || langCode;
 }
 
 function formatDays(count) {
-    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS['de'];
-    return langDict.format_days ? langDict.format_days(count) : `${count} Tage`;
+    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS[FALLBACK_LANG];
+    const fn = langDict.format_days || TRANSLATIONS[FALLBACK_LANG].format_days;
+    return fn ? fn(count) : (count === 1 ? '1 day' : `${count} days`);
 }
 
 function formatLessons(count) {
-    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS['de'];
-    return langDict.format_lessons ? langDict.format_lessons(count) : `${count} Lektionen`;
+    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS[FALLBACK_LANG];
+    const fn = langDict.format_lessons || TRANSLATIONS[FALLBACK_LANG].format_lessons;
+    return fn ? fn(count) : (count === 1 ? '1 lesson' : `${count} lessons`);
 }
 
 function formatDuration(ms) {
     const totalSec = Math.max(1, Math.round(ms / 1000));
     const mins = Math.floor(totalSec / 60);
     const secs = totalSec % 60;
-    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS['de'];
-    const sLabel = langDict.sec_short || 's';
+    const langDict = TRANSLATIONS[currentUiLang] || TRANSLATIONS[FALLBACK_LANG];
+    const sLabel = langDict.sec_short || TRANSLATIONS[FALLBACK_LANG].sec_short || 's';
     if (mins === 0) {
         return `${secs} ${sLabel}`;
     }
@@ -1395,13 +722,25 @@ function applyUiTranslations() {
         const key = el.getAttribute('data-i18n-title');
         el.title = t(key);
     });
+
+    // Barrierefreiheit (aria-label)
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria-label');
+        el.setAttribute('aria-label', t(key));
+    });
 }
 
 function setUiLanguage(langCode) {
-    if (!SUPPORTED_LANGUAGES.includes(langCode)) return;
-    currentUiLang = langCode;
-    localStorage.setItem('vocab_ui_lang', langCode);
-    applyUiTranslations();
+    // Nicht unterstützte Sprachen fallen automatisch auf Englisch zurück
+    const targetLang = SUPPORTED_LANGUAGES.includes(langCode) ? langCode : FALLBACK_LANG;
+    currentUiLang = targetLang;
+    localStorage.setItem('vocab_ui_lang', targetLang);
 
-    window.dispatchEvent(new CustomEvent('uiLanguageChanged', { detail: { lang: langCode } }));
+    const selectEl = document.getElementById('settingUiLanguageSelect');
+    if (selectEl && selectEl.value !== targetLang) {
+        selectEl.value = targetLang;
+    }
+
+    applyUiTranslations();
+    window.dispatchEvent(new CustomEvent('uiLanguageChanged', { detail: { lang: targetLang } }));
 }

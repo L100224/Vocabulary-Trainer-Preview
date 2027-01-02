@@ -91,7 +91,7 @@
                 <div class="action-row-vertical">
                     <div class="smart-lesson-controls">
                         <select id="smartLessonSource" class="smart-select-source hidden"
-                            title="Quelle für neue Wörter"></select>
+                            data-i18n-title="title_smart_lesson_source" title="Quelle für neue Wörter"></select>
                     </div>
                     <button id="startSmartLessonBtn" class="btn-primary btn-large" data-i18n="btn_start_lesson">Vokabeln
                         lernen (10 Wörter)</button>
@@ -105,7 +105,7 @@
                 <div class="action-row-vertical">
                     <div class="smart-lesson-controls">
                         <select id="smartSentenceLessonSource" class="smart-select-source hidden"
-                            title="Quelle für neue Sätze"></select>
+                            data-i18n-title="title_smart_sentence_source" title="Quelle für neue Sätze"></select>
                     </div>
                     <button id="startSentenceLessonBtn" class="btn-secondary btn-large"
                         style="background:#4F46E5; color:#fff;" data-i18n="btn_start_sentence_lesson">Sätze lernen (5
@@ -144,22 +144,27 @@
             <div class="manager-toolbar">
                 <div class="manager-search-box">
                     <span class="search-icon">🔍</span>
-                    <input type="search" id="managerSearchInput" placeholder="Vokabeln oder Gruppe suchen..."
-                        autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                    <input type="search" id="managerSearchInput" data-i18n-placeholder="placeholder_manager_search"
+                        placeholder="Vokabeln oder Gruppe suchen..." autocomplete="off" autocorrect="off"
+                        autocapitalize="none" spellcheck="false">
                     <button type="button" id="clearManagerSearchBtn" class="btn-clear-search hidden"
+                        data-i18n-title="btn_clear_search_title" data-i18n-aria-label="btn_clear_search_title"
                         title="Suche leeren" aria-label="Suche leeren">✕</button>
                 </div>
                 <div class="manager-toolbar-actions">
                     <button id="importBtn" class="btn-secondary btn-xs" data-i18n="btn_import">⬇️ Import</button>
                     <input type="file" id="fileImport" accept=".json" class="hidden">
-                    <button id="exportAllBtn" class="btn-secondary btn-xs" data-i18n="btn_export">⬆️ Exportieren</button>
-                    <button id="managerAddWordBtn" class="btn-primary btn-compact" data-i18n="btn_new_word">+ Neues Wort</button>
+                    <button id="exportAllBtn" class="btn-secondary btn-xs" data-i18n="btn_export">⬆️
+                        Exportieren</button>
+                    <button id="managerAddWordBtn" class="btn-primary btn-compact" data-i18n="btn_new_word">+ Neues
+                        Wort</button>
                 </div>
             </div>
 
             <!-- SEITENGRÖSSE & PAGINIERUNG OBEN (1 ZEILE) -->
             <div id="paginationContainerTop" class="pagination-row-top">
-                <select id="managerPageSizeSelect" class="btn-secondary page-size-select" title="Einträge pro Seite">
+                <select id="managerPageSizeSelect" class="btn-secondary page-size-select"
+                    data-i18n-title="title_page_size_select" title="Einträge pro Seite">
                     <option value="25" data-i18n="page_size_25">25 pro Seite</option>
                     <option value="50" data-i18n="page_size_50">50 pro Seite</option>
                     <option value="100" data-i18n="page_size_100">100 pro Seite</option>
@@ -167,11 +172,15 @@
                     <option value="ALL" data-i18n="page_size_all">Alle anzeigen</option>
                 </select>
                 <div id="paginationControlsTop" class="pagination-controls hidden">
-                    <button class="btn-secondary btn-page page-first-btn" data-i18n-title="pagination_first" title="«">«</button>
-                    <button class="btn-secondary btn-page page-prev-btn" data-i18n-title="pagination_prev" title="‹">‹</button>
+                    <button class="btn-secondary btn-page page-first-btn" data-i18n-title="pagination_first"
+                        title="«">«</button>
+                    <button class="btn-secondary btn-page page-prev-btn" data-i18n-title="pagination_prev"
+                        title="‹">‹</button>
                     <span class="page-info page-info-text">1 / 1</span>
-                    <button class="btn-secondary btn-page page-next-btn" data-i18n-title="pagination_next" title="›">›</button>
-                    <button class="btn-secondary btn-page page-last-btn" data-i18n-title="pagination_last" title="»">»</button>
+                    <button class="btn-secondary btn-page page-next-btn" data-i18n-title="pagination_next"
+                        title="›">›</button>
+                    <button class="btn-secondary btn-page page-last-btn" data-i18n-title="pagination_last"
+                        title="»">»</button>
                 </div>
             </div>
 
@@ -276,8 +285,11 @@
 
                 <div class="setting-item">
                     <div class="setting-info">
-                        <span class="setting-title">Wortvorschlag in eigener Sprache</span>
-                        <span class="setting-desc">Vervollständigt lange Wörter in deiner Sprache automatisch im Eingabefeld nach den ersten passenden Buchstaben.</span>
+                        <span class="setting-title" data-i18n="setting_native_autocomplete">Wortvorschlag in eigener
+                            Sprache</span>
+                        <span class="setting-desc" data-i18n="setting_native_autocomplete_desc">Vervollständigt lange
+                            Wörter in deiner Sprache automatisch im Eingabefeld nach den ersten passenden
+                            Buchstaben.</span>
                     </div>
                     <label class="switch">
                         <input type="checkbox" id="settingNativeAutocomplete" checked>
@@ -298,7 +310,7 @@
                     </label>
                 </div>
 
-            
+
 
                 <!-- LERNFORTSCHRITT BACKUP & IMPORT -->
                 <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 0.75rem;">
@@ -316,10 +328,11 @@
                 <!-- APP VERSION & UPDATE BUTTON -->
                 <div class="setting-item" style="border-bottom: none; padding-bottom: 0;">
                     <div class="setting-info">
-                        <span class="setting-title">App-Version</span>
+                        <span class="setting-title" data-i18n="setting_app_version">App-Version</span>
                         <span class="setting-desc" id="appVersionDisplay">App ist aktuell</span>
                     </div>
-                    <button type="button" id="checkForUpdateBtn" class="btn-secondary btn-small">Nach Updates suchen</button>
+                    <button type="button" id="checkForUpdateBtn" class="btn-secondary btn-small"
+                        data-i18n="btn_check_update">Nach Updates suchen</button>
                 </div>
             </div>
         </div>
@@ -339,7 +352,8 @@
     <div id="sessionScreen" class="hidden">
         <div class="session-header">
             <button id="cancelSessionBtn" class="btn-close-icon" data-i18n-title="confirm_quit_session_title"
-                title="Lektion beenden" aria-label="Lektion beenden">✕</button>
+                data-i18n-aria-label="confirm_quit_session_title" title="Lektion beenden"
+                aria-label="Lektion beenden">✕</button>
             <div class="progress-container">
                 <div id="progressBar" class="progress-bar"></div>
             </div>
@@ -358,26 +372,14 @@
                     title="Nochmal anhören">🔊</button>
             </div>
 
-           <!-- EINGABE-BEREICH -->
+            <!-- EINGABE-BEREICH -->
             <div class="input-area mirror-wrap" id="keyboardInputArea">
                 <div class="answer-mirror" id="answerMirror" aria-hidden="true"></div>
-                <input type="password"
-                    class="mirror-hidden-input"
-                    id="answerInput"
-                    name="otc_vocab_entry"
-                    autocomplete="one-time-code"
-                    aria-autocomplete="none"
-                    autocorrect="off"
-                    autocapitalize="none"
-                    spellcheck="false"
-                    writingsuggestions="false"
-                    data-1p-ignore="true"
-                    data-lpignore="true"
-                    data-bwignore="true"
-                    data-form-type="other"
-                    enterkeyhint="done"
-                    data-i18n-placeholder="placeholder_answer"
-                    placeholder="Antwort eingeben...">
+                <input type="password" class="mirror-hidden-input" id="answerInput" name="otc_vocab_entry"
+                    autocomplete="one-time-code" aria-autocomplete="none" autocorrect="off" autocapitalize="none"
+                    spellcheck="false" writingsuggestions="false" data-1p-ignore="true" data-lpignore="true"
+                    data-bwignore="true" data-form-type="other" enterkeyhint="done"
+                    data-i18n-placeholder="placeholder_answer" placeholder="Antwort eingeben...">
             </div>
 
 
@@ -385,8 +387,8 @@
             <div id="sentenceBoard" class="sentence-board hidden">
                 <!-- Satz-Zeile (Zielbereich) -->
                 <div class="sentence-slot-container" id="sentenceSlot">
-                    <div class="sentence-slot-placeholder" id="sentenceSlotPlaceholder">Kacheln antippen oder hierher
-                        ziehen</div>
+                    <div class="sentence-slot-placeholder" id="sentenceSlotPlaceholder"
+                        data-i18n="sentence_slot_placeholder">Kacheln antippen oder hierher ziehen</div>
                 </div>
                 <!-- Kachel-Pool (Startbereich) -->
                 <div class="sentence-pool-container" id="sentencePool"></div>
@@ -394,7 +396,8 @@
 
             <!-- TOGGLE BUTTON ZWISCHEN KACHELN UND TASTATUR -->
             <div id="toggleInputModeWrap" class="toggle-input-mode-wrap hidden">
-                <button type="button" id="toggleInputModeBtn" class="btn-toggle-input">⌨️ Tastatur nutzen</button>
+                <button type="button" id="toggleInputModeBtn" class="btn-toggle-input"
+                    data-i18n="btn_switch_to_keyboard">⌨️ Tastatur nutzen</button>
             </div>
 
             <div id="hintOptionsContainer" class="hint-options-grid hidden"></div>
@@ -534,19 +537,15 @@
             <input type="hidden" id="editWordId">
             <div class="input-group">
                 <label for="wordGerman" id="labelWordGerman" data-i18n="native_lang_name">Deutsch</label>
-                <input type="text" id="wordGerman" autocapitalize="none" data-i18n-placeholder="placeholder_native_word"
-                    placeholder="z.B. [die] Bank (Finanzen), [das] Geldhaus" required autocomplete="off">
+                <input type="text" id="wordGerman" autocapitalize="none" required autocomplete="off">
             </div>
             <div class="input-group">
                 <label for="wordForeign" id="labelWordForeign" data-i18n="default_foreign_lang">Fremdsprache</label>
-                <input type="text" id="wordForeign" autocapitalize="none"
-                    data-i18n-placeholder="placeholder_foreign_word" placeholder="z.B. [la] banque, [le] banc" required
-                    autocomplete="off">
+                <input type="text" id="wordForeign" autocapitalize="none" required autocomplete="off">
             </div>
             <div class="input-group">
                 <label for="wordGroup" data-i18n="lbl_word_group">Gruppe (Optional)</label>
-                <input type="text" id="wordGroup" autocapitalize="none" data-i18n-placeholder="placeholder_group"
-                    placeholder="z.B. Lektion 1" autocomplete="off">
+                <input type="text" id="wordGroup" autocapitalize="none" autocomplete="off">
             </div>
             <div class="checkbox-group" style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                 <input type="checkbox" id="wordIsSentence" style="transform: scale(1.2); cursor: pointer;">
