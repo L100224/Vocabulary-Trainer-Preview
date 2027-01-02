@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocab-trainer-v1.0.37';
+const CACHE_NAME = 'vocab-trainer-v1.0.38';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -63,4 +63,10 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.action === 'skipWaiting') {
+    self.skipWaiting();
+  }
 });

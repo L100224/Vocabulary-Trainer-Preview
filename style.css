@@ -1684,37 +1684,12 @@ input:checked + .slider:before {
     background-color: #E0E7FF;
 }
 
-/* WORTVORSCHLAG-BUTTON IN EIGENER SPRACHE */
-.autocomplete-suggestion-wrap {
-    width: 100%;
-    max-width: 400px;
-    margin-top: 0.65rem;
-    display: flex;
-    justify-content: center;
-    animation: fadeIn 0.2s ease;
-}
-
-.autocomplete-suggestion-btn {
-    width: 100%;
-    background: #EEF2FF;
-    border: 1.5px solid #C7D2FE;
-    border-radius: 8px;
-    padding: 0.55rem 0.85rem;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--primary);
-    text-align: center;
-    cursor: pointer;
+/* INLINE GHOST-TEXT VERVOLLSTÄNDIGUNG */
+.mirror-ghost {
+    color: #9CA3AF;
+    opacity: 0.75;
     user-select: none;
-    transition: all 0.15s ease;
-    word-break: break-word;
-}
-.autocomplete-suggestion-btn:hover {
-    border-color: var(--primary);
-    background-color: #E0E7FF;
-}
-.autocomplete-suggestion-btn:active {
-    transform: scale(0.97);
+    pointer-events: none;
 }
 
 /* SATZ-TYP BADGE IM MANAGER */

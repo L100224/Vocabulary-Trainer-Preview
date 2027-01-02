@@ -1,3 +1,4 @@
+const APP_VERSION = 'v1.0.38';
 const DB_NAME = 'VocabTrainerDB_TEST';
 const DB_VERSION = 1;
 let db = null;
@@ -613,6 +614,8 @@ let settingAutoSpeak = localStorage.getItem('vocab_auto_speak') !== 'false';
 let settingSoundEffects = localStorage.getItem('vocab_sound_fx') === 'false';
 let settingOfflineVoice = localStorage.getItem('vocab_offline_voice') === 'true';
 let settingNativeAutocomplete = localStorage.getItem('vocab_native_autocomplete') !== 'false';
+let activeGhostCompletion = null;
+let activeGhostSuffix = '';
 
 // const soundCorrect = new Audio('Correct.mp3');
 // const soundWrong = new Audio('Wrong.mp3');
@@ -3453,15 +3456,9 @@ function centerInputAndHints() {
 
     const containerRect = container.getBoundingClientRect();
     const inputRect = inputArea.getBoundingClientRect();
-    const autoContainer = document.getElementById('autocompleteSuggestionContainer');
 
     let groupTop = inputRect.top;
     let groupBottom = inputRect.bottom;
-
-    if (autoContainer && !autoContainer.classList.contains('hidden') && autoContainer.children.length > 0) {
-        const autoRect = autoContainer.getBoundingClientRect();
-        groupBottom = Math.max(groupBottom, autoRect.bottom);
-    }
 
     // Wenn Hilfekarten sichtbar sind, als gemeinsamen Block mit dem Input behandeln
     if (hintContainer && !hintContainer.classList.contains('hidden') && hintContainer.children.length > 0) {
@@ -3560,11 +3557,8 @@ async function nextWordInStage() {
         hintContainer.innerHTML = '';
     }
 
-    const autoContainer = document.getElementById('autocompleteSuggestionContainer');
-    if (autoContainer) {
-        autoContainer.classList.add('hidden');
-        autoContainer.innerHTML = '';
-    }
+    activeGhostCompletion = null;
+    activeGhostSuffix = '';
 
     if (stageQueue.length === 0) {
         return advanceStage();
@@ -3707,6 +3701,12 @@ async function nextWordInStage() {
 
 document.getElementById('checkBtn').addEventListener('click', () => {
     stopAudio();
+    if (activeGhostCompletion) {
+        document.getElementById('answerInput').value = activeGhostCompletion;
+        activeGhostCompletion = null;
+        activeGhostSuffix = '';
+        renderAnswerMirror();
+    }
     triggerCheckOrSkip();
 });
 
@@ -3800,92 +3800,82 @@ function renderAnswerMirror() {
         mirrorBoxEl.appendChild(caretSpan);
     }
     mirrorBoxEl.appendChild(afterSpan);
+
+    if (activeGhostSuffix && start === val.length && start === end && !isDisabled) {
+        const ghostSpan = document.createElement('span');
+        ghostSpan.className = 'mirror-ghost';
+        ghostSpan.textContent = activeGhostSuffix;
+        mirrorBoxEl.appendChild(ghostSpan);
+    }
 }
 
 function updateNativeAutocompleteSuggestion() {
-    const container = document.getElementById('autocompleteSuggestionContainer');
     const inputEl = document.getElementById('answerInput');
-    if (!container || !inputEl) return;
-
-    const hide = () => {
-        container.classList.add('hidden');
-        container.innerHTML = '';
+    const clearGhost = () => {
+        if (activeGhostCompletion || activeGhostSuffix) {
+            activeGhostCompletion = null;
+            activeGhostSuffix = '';
+            renderAnswerMirror();
+        }
     };
 
-    if (!settingNativeAutocomplete || !isSessionActive || !currentWordObj) return hide();
-    if (currentWordObj.askForeign || currentWordObj.type === 'sentence') return hide();
-    if (currentWordObj.helpActiveToGerman) return hide();
-    if (inputEl.readOnly || inputEl.disabled) return hide();
+    if (!settingNativeAutocomplete || !isSessionActive || !currentWordObj || !inputEl) return clearGhost();
+    if (currentWordObj.askForeign || currentWordObj.type === 'sentence') return clearGhost();
+    if (currentWordObj.helpActiveToGerman) return clearGhost();
+    if (inputEl.readOnly || inputEl.disabled) return clearGhost();
 
-    const rawInput = inputEl.value.trim();
-    if (!rawInput) return hide();
+    const rawInput = inputEl.value;
+    const trimmedInput = rawInput.trim();
+    if (!trimmedInput) return clearGhost();
 
+    // Nur bei Wörtern ab 8 Zeichen und mindestens 4 getippten Zeichen
     const MIN_TARGET_LEN = 8;
     const MIN_TYPED_LEN = 4;
 
     const parsed = parseVocabField(currentWordObj.german, false);
-    const uFullClean = cleanNormalizeKeepHyphen(rawInput);
+    const uClean = cleanNormalizeKeepHyphen(trimmedInput);
 
-    let matchedDisplay = null;
-    let bestScore = Infinity;
+    let foundCompletion = null;
+    let foundSuffix = '';
 
     for (const v of parsed.variants) {
-        const tWord = cleanNormalizeKeepHyphen(v.word);
-        if (tWord.length < MIN_TARGET_LEN) continue;
+        const tNoun = cleanNormalizeKeepHyphen(v.word);
+        if (tNoun.length < MIN_TARGET_LEN) continue;
 
         const tArt = v.article ? cleanNormalizeKeepHyphen(v.article) : '';
-        let wordInput = uFullClean;
-        if (tArt && wordInput.startsWith(tArt + ' ')) {
-            wordInput = wordInput.slice(tArt.length + 1).trim();
-        }
+        const tFull = tArt ? `${tArt} ${tNoun}` : tNoun;
 
-        if (wordInput.length < MIN_TYPED_LEN) continue;
-        if (wordInput === tWord) continue; // Wort bereits vollständig korrekt eingetippt
-
-        let matched = false;
-        let score = 0;
-
-        if (tWord.startsWith(wordInput)) {
-            matched = true;
-            score = 0;
-        } else if (wordInput.length >= 5 && wordInput.length <= tWord.length + 1) {
-            const len = wordInput.length;
-            const candidates = [tWord.slice(0, len)];
-            if (len > 1) candidates.push(tWord.slice(0, len - 1));
-            if (len + 1 <= tWord.length) candidates.push(tWord.slice(0, len + 1));
-
-            const minDist = Math.min(...candidates.map(c => getLevenshteinDistance(wordInput, c)));
-            if (minDist <= 1) {
-                matched = true;
-                score = 1;
+        // Fall 1: User tippt mit Artikel (z. B. "die kran...")
+        if (tArt && uClean.startsWith(tArt + ' ')) {
+            if (tFull.startsWith(uClean) && uClean.length >= tArt.length + 1 + MIN_TYPED_LEN) {
+                if (uClean.length < tFull.length) {
+                    const fullDisplay = `${v.article} ${v.word}`.trim();
+                    foundCompletion = fullDisplay;
+                    foundSuffix = fullDisplay.slice(rawInput.length);
+                    break;
+                }
             }
-        }
-
-        if (matched && score < bestScore) {
-            bestScore = score;
-            const artPrefix = v.article
-                ? ((v.article.endsWith("'") || v.article.endsWith("’")) ? v.article : `${v.article} `)
-                : '';
-            matchedDisplay = `${artPrefix}${v.word}`.trim();
+        // Fall 2: User tippt direkt das Nomen (z. B. "kran...")
+        } else {
+            if (tNoun.startsWith(uClean) && uClean.length >= MIN_TYPED_LEN) {
+                if (uClean.length < tNoun.length) {
+                    foundCompletion = v.word.trim();
+                    foundSuffix = v.word.trim().slice(rawInput.length);
+                    break;
+                }
+            }
         }
     }
 
-    if (!matchedDisplay) return hide();
+    if (foundCompletion && foundSuffix) {
+        activeGhostCompletion = foundCompletion;
+        activeGhostSuffix = foundSuffix;
+    } else {
+        activeGhostCompletion = null;
+        activeGhostSuffix = '';
+    }
 
-    container.innerHTML = '';
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'autocomplete-suggestion-btn';
-    btn.textContent = matchedDisplay;
-    btn.addEventListener('mousedown', (e) => e.preventDefault());
-    btn.addEventListener('click', () => {
-        inputEl.value = matchedDisplay;
-        hide();
-        focusAnswerInput(matchedDisplay.length);
-    });
-    container.appendChild(btn);
-    container.classList.remove('hidden');
-    requestAnimationFrame(centerInputAndHints);
+    renderAnswerMirror();
 }
 
 if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
@@ -3952,11 +3942,17 @@ if (mirrorWrapEl && mirrorBoxEl && mirrorInputEl) {
 document.getElementById('answerInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
-        e.stopPropagation(); // VERHINDERT, dass das Event zum Fenster hochsteigt und das Feedback sofort überspringt!
+        e.stopPropagation();
         stopAudio();
         if (!nextButtonContainer.classList.contains('hidden')) {
             nextWordInStage();
         } else {
+            if (activeGhostCompletion) {
+                document.getElementById('answerInput').value = activeGhostCompletion;
+                activeGhostCompletion = null;
+                activeGhostSuffix = '';
+                renderAnswerMirror();
+            }
             triggerCheckOrSkip();
         }
     }
@@ -3999,11 +3995,8 @@ async function handleResult(matchResult) {
 
     const toggleWrap = document.getElementById('toggleInputModeWrap');
     if (toggleWrap) toggleWrap.classList.add('hidden');
-    const autoContainer = document.getElementById('autocompleteSuggestionContainer');
-    if (autoContainer) {
-        autoContainer.classList.add('hidden');
-        autoContainer.innerHTML = '';
-    }
+    activeGhostCompletion = null;
+    activeGhostSuffix = '';
 
     actionButtons.classList.add('hidden');
     nextButtonContainer.classList.remove('hidden');
@@ -4802,7 +4795,81 @@ window.addEventListener('uiLanguageChanged', async () => {
     updateHeaderFlag();
 });
 
+async function handleCheckForUpdate() {
+    const btn = document.getElementById('checkForUpdateBtn');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Prüfe...';
+    }
+
+    if (!('serviceWorker' in navigator)) {
+        showToast('Service Worker wird in diesem Browser nicht unterstützt.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Nach Updates suchen'; }
+        return;
+    }
+
+    try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) {
+            showToast('Kein aktiver Service Worker registriert.');
+            if (btn) { btn.disabled = false; btn.textContent = 'Nach Updates suchen'; }
+            return;
+        }
+
+        // Browser auffordern, sw.js auf dem Server neu abzufragen
+        await reg.update();
+
+        // 1. Fall: Neuer Worker wartet bereits
+        if (reg.waiting) {
+            showToast('Neues Update gefunden! App wird aktualisiert...');
+            reg.waiting.postMessage({ action: 'skipWaiting' });
+            setTimeout(() => window.location.reload(), 600);
+            return;
+        }
+
+        // 2. Fall: Neuer Worker wird gerade installiert
+        if (reg.installing) {
+            showToast('Update wird heruntergeladen...');
+            reg.installing.addEventListener('statechange', (e) => {
+                if (e.target.state === 'installed') {
+                    showToast('Neues Update installiert! App wird aktualisiert...');
+                    if (reg.waiting) reg.waiting.postMessage({ action: 'skipWaiting' });
+                    setTimeout(() => window.location.reload(), 600);
+                }
+            });
+            return;
+        }
+
+        // 3. Fall: Keine Änderung gefunden
+        showToast(`App ist auf dem neuesten Stand (${APP_VERSION}).`);
+    } catch (err) {
+        showToast('Fehler bei der Update-Prüfung.');
+    } finally {
+        if (btn) {
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = 'Nach Updates suchen';
+            }, 1000);
+        }
+    }
+}
+
+// Wenn ein neuer Service Worker übernimmt, Seite automatisch frisch neu laden
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        window.location.reload();
+    });
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
+    const versionEl = document.getElementById('appVersionDisplay');
+    if (versionEl) versionEl.textContent = APP_VERSION;
+
+    const updateBtn = document.getElementById('checkForUpdateBtn');
+    if (updateBtn) {
+        updateBtn.addEventListener('click', handleCheckForUpdate);
+    }
+
     applyUiTranslations();
     populateLangPresets();
     await initDB();

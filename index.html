@@ -277,7 +277,7 @@
                 <div class="setting-item">
                     <div class="setting-info">
                         <span class="setting-title">Wortvorschlag in eigener Sprache</span>
-                        <span class="setting-desc">Zeigt bei langen Wörtern in deiner Sprache nach den ersten passenden Buchstaben einen Button zum Vervollständigen an.</span>
+                        <span class="setting-desc">Vervollständigt lange Wörter in deiner Sprache automatisch im Eingabefeld nach den ersten passenden Buchstaben.</span>
                     </div>
                     <label class="switch">
                         <input type="checkbox" id="settingNativeAutocomplete" checked>
@@ -298,17 +298,7 @@
                     </label>
                 </div>
 
-                <!-- <div class="setting-item">
-                    <div class="setting-info">
-                        <span class="setting-title" data-i18n="setting_sound_fx">Soundeffekte aktivieren</span>
-                        <span class="setting-desc" data-i18n="setting_sound_fx_desc">Spielt Klänge bei richtigen,
-                            falschen und abgeschlossenen Lektionen ab.</span>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="settingSoundEffects" >
-                        <span class="slider"></span>
-                    </label>
-                </div> -->
+            
 
                 <!-- LERNFORTSCHRITT BACKUP & IMPORT -->
                 <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 0.75rem;">
@@ -321,6 +311,15 @@
                         <button type="button" id="exportProgressBtn" class="btn-secondary btn-small"
                             data-i18n="btn_export_progress">⬆️ Fortschritt exportieren</button>
                     </div>
+                </div>
+
+                <!-- APP VERSION & UPDATE BUTTON -->
+                <div class="setting-item" style="border-bottom: none; padding-bottom: 0;">
+                    <div class="setting-info">
+                        <span class="setting-title">App-Version</span>
+                        <span class="setting-desc" id="appVersionDisplay">App ist aktuell</span>
+                    </div>
+                    <button type="button" id="checkForUpdateBtn" class="btn-secondary btn-small">Nach Updates suchen</button>
                 </div>
             </div>
         </div>
@@ -397,7 +396,6 @@
             <div id="toggleInputModeWrap" class="toggle-input-mode-wrap hidden">
                 <button type="button" id="toggleInputModeBtn" class="btn-toggle-input">⌨️ Tastatur nutzen</button>
             </div>
-            <div id="autocompleteSuggestionContainer" class="autocomplete-suggestion-wrap hidden"></div>
 
             <div id="hintOptionsContainer" class="hint-options-grid hidden"></div>
 
